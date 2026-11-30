@@ -762,20 +762,21 @@ function recolorMelon(img){const c=document.createElement('canvas');c.width=img.
 const canvasTex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
 function loadArt(A){if(A.loading)return;A.loading=true;if(A.recolor){if(A.rc){A.u.tMap.value=canvasTex(A.rc);A.ready=true;return;}const im=new Image();im.onload=()=>{A.rc=recolorMelon(im);A.u.tMap.value=canvasTex(A.rc);A.ready=true;};im.onerror=()=>{A.failed=true;};im.src='art/'+A.file;return;}new THREE.TextureLoader().load('art/'+A.file,t=>{t.colorSpace=THREE.SRGBColorSpace;A.u.tMap.value=t;A.ready=true;},undefined,()=>{A.failed=true;});}
 /* 道と家並みは、お客さんごとに差し替えられる（話に road があれば art/(dir)02_road_<road>.webp を使う） */
+const LAND_VP=.45,VP_Y=(.5-.58)*(AS*MG/1.5);
 const ROADS=['shotengai'],curRoad=()=>{const o=S.queue&&S.queue[S.idx];return o&&o.road||null;};
 const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'02_road_houses.webp'},night:{dir:'night/',road:'02_road_houses.webp'},melon:{dir:'day/',road:'02_road_houses.webp',sky:'melon/01_sky.webp'}};
 for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  const n0=ARTS.length;
  addArt(A.sky||f('01_sky.webp'),2.5,.06,()=>D.sky===tm,['clouds','summer-cloud']).isSky=true;
  /* 仕上げのスモーク：霧の絵を2枚、左右反転して重ね、ゆっくり流す */
- [1,-1].forEach(sx=>{const G=addArt(f('13_smoke_fog.webp'),8.8,.5,()=>D.sky===tm&&D.fin==='smoke',[]);G.fog=sx;G.m.scale.x=sx;});
+ (tm==='day'||tm==='melon'?[1,-1,1]:[1,-1]).forEach(sx=>{const G=addArt(f('13_smoke_fog.webp'),8.8,.5,()=>D.sky===tm&&D.fin==='smoke',[]);G.fog=sx;G.m.scale.x=sx;});
  addArt(f(A.road),4.5,.3,()=>D.sky===tm&&!curRoad(),['far','ground']).road=null;
  ROADS.forEach(r=>addArt(f(`02_road_${r}.webp`),4.5,.3,()=>D.sky===tm&&curRoad()===r,['far','ground']).road=r);
  addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']);
  addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']);
  addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']);
  [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
- [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),6.5,dp,()=>D.sky===tm&&D.land===ld,[ld]));
+ [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>{const G=addArt(f(fn),6.5,dp,()=>D.sky===tm&&D.land===ld,[ld]);G.vp=LAND_VP;G.m.scale.set(LAND_VP,LAND_VP,1);});
  ARTS.slice(n0).forEach(A=>A.tm=tm);}
 const SEAS=['spring','summer','autumn','winter','rainy'],LANDS=['pole','torii','rail','mint','orange'];
 const slotOf=k=>SEAS.includes(k)||k==='summer-cloud'?'season':LANDS.includes(k)?'land':'sky';
@@ -799,7 +800,8 @@ const STAR=new THREE.Mesh(new THREE.PlaneGeometry(.32,.012),new THREE.MeshBasicM
 /* 賄いの材料の演出：メロンソーダの泡・金箔・スモーク・バタフライピー */
 const ptsLayer=(n,tex,size,color,add,init)=>{const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:size/PR,sizeAttenuation:false,map:tex,color,transparent:true,depthWrite:false,depthTest:false,opacity:0,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));return o;};
 const BUB=ptsLayer(170,dotTex,6,'#f2fff4',true);BUB.renderOrder=8.4;sD.add(BUB);
-const GOLD=ptsLayer(80,sparkTex,24,'#ffc84a',true);GOLD.renderOrder=8.65;sD.add(GOLD);
+const flakeTex=ctex(64,64,g=>{g.translate(32,32);g.rotate(.5);const gr=g.createLinearGradient(-20,-14,20,14);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,.95)');g.fillStyle=gr;g.beginPath();g.moveTo(-20,-9);g.lineTo(6,-15);g.lineTo(21,-3);g.lineTo(12,13);g.lineTo(-14,11);g.closePath();g.fill();});
+const GOLDS=[[60,flakeTex,9,'#ffc64a'],[34,flakeTex,17,'#ffdc80'],[12,sparkTex,34,'#fff0b8']].map(([n,tx,sz,c],i)=>{const G=ptsLayer(n,tx,sz,c,true);G.renderOrder=8.65+i*.001;G.sz=sz;sD.add(G);return G;});
 const fogTex=ctex(512,256,(g,w,h)=>{for(let i=0;i<90;i++){const x=Math.random()*w,y=h*(.5+Math.pow(Math.random(),.7)*.45),r=20+Math.random()*60,sy=.28+Math.random()*.25,a=.06+Math.random()*.12;for(const dx of[-w,0,w]){g.save();g.translate(x+dx,y);g.scale(1,sy);const gr=g.createRadialGradient(0,0,0,0,0,r*2);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-r*2,-r*2,r*4,r*4);g.restore();}}});fogTex.wrapS=THREE.RepeatWrapping;
 const SMOKE=[0,1].map(i=>{const t=fogTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.x=i?1.4:1;const m=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({map:t,color:'#eef2fa',transparent:true,opacity:0,depthTest:false,depthWrite:false}));m.renderOrder=8.8+i*.01;sD.add(m);return m;});
 const peaTex=ctex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,.25)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
@@ -1261,7 +1263,7 @@ function update(dt){
  SKY.m.position.set(-PAR.x*.03*AS,-PAR.y*.02,0);
  const blink=Math.floor(T*2.2)%2;
  const rep=replacedKeys(),hideAll=ART&&!D.sky;if(ART&&D.sky)for(const A of ARTS)if(A.tm===D.sky&&!A.ready&&!A.failed)loadArt(A);
- for(const A of ARTS){const lw=LAB_MODE?labW(A):-1,on=ART&&(lw>=0?lw>.002:A.cond());if(A.ready&&!on&&A.rev<=0&&D.sky&&A.tm!==D.sky&&!(LAB_MODE&&A.slot==='sky')){A.u.tMap.value.dispose();A.u.tMap.value=blankTex;A.ready=false;A.loading=false;}if(on&&!A.ready&&!A.failed)loadArt(A);if(A.rev<=.001&&on&&A.ready)A.sty=RVS[A.slot];if(A.delay>0)A.delay-=dt;else A.rev=clamp(A.rev+(on&&A.ready?dt/(recall?1.3:LAB_MODE&&T-(LB.t0[A.slot]||0)>2.6?.25:2.4):-dt/(LAB_MODE?.25:.7)),0,1);A.m.visible=A.ready&&A.rev>.001;if(!A.m.visible)continue;A.u.uRev.value=A.rev;A.u.uA.value=lw>=0?lw:1;applyRV(A);const e=A.rev*A.rev*(3-2*A.rev);A.m.position.set(-PAR.x*A.depth*.05*AS,-.012-PAR.y*A.depth*.06-(1-e)*.025,0);if(A.isSky)A.u.uMul.value.copy(PEA_SKY);if(A.fog)A.m.position.x+=Math.sin(T*.12+A.fog)*.035*A.fog;}
+ for(const A of ARTS){const lw=LAB_MODE?labW(A):-1,on=ART&&(lw>=0?lw>.002:A.cond());if(A.ready&&!on&&A.rev<=0&&D.sky&&A.tm!==D.sky&&!(LAB_MODE&&A.slot==='sky')){A.u.tMap.value.dispose();A.u.tMap.value=blankTex;A.ready=false;A.loading=false;}if(on&&!A.ready&&!A.failed)loadArt(A);if(A.rev<=.001&&on&&A.ready)A.sty=RVS[A.slot];if(A.delay>0)A.delay-=dt;else A.rev=clamp(A.rev+(on&&A.ready?dt/(recall?1.3:LAB_MODE&&T-(LB.t0[A.slot]||0)>2.6?.25:2.4):-dt/(LAB_MODE?.25:.7)),0,1);A.m.visible=A.ready&&A.rev>.001;if(!A.m.visible)continue;A.u.uRev.value=A.rev;A.u.uA.value=lw>=0?lw:1;applyRV(A);const e=A.rev*A.rev*(3-2*A.rev);A.m.position.set(-PAR.x*A.depth*.05*AS,-.012-PAR.y*A.depth*.06-(1-e)*.025,0);if(A.vp)A.m.position.y+=VP_Y*(1-A.vp);if(A.isSky)A.u.uMul.value.copy(PEA_SKY);if(A.fog)A.m.position.x+=Math.sin(T*.12+A.fog)*.035*A.fog;}
  for(const L of LAYERS){const k2=L.cloud?(L.key==='clouds'?'clouds':'summer-cloud'):L.key;const on=!hideAll&&!!(L.always||L.key===D.season||L.key===D.land)&&!rep.has(k2);if(on&&!L.ready)ensure(L);
   if(L.rev<=.001&&on)L.sty=RVS[L.slot];if(L.delay>0)L.delay-=dt;else L.rev=clamp(L.rev+(on?dt/(recall?1.3:2.4):-dt/.7),0,1);L.m.visible=L.ready&&L.rev>.001;if(!L.m.visible)continue;applyRV(L);
   const u=L.u,e=L.rev*L.rev*(3-2*L.rev);u.uRev.value=L.rev;u.uGam.value=cur.gam;L.m.position.set(-PAR.x*L.depth*.05*AS,-PAR.y*L.depth*.06-(1-e)*.025,0);
@@ -1283,7 +1285,7 @@ function update(dt){
  if(fin==='star'&&T>starNext){starNext=T+2+Math.random()*2;starT=0;STAR.position.set(.2+Math.random()*.5,.42,0);}
  starT+=dt;STAR.material.opacity=starT<.9?Math.sin(starT/.9*Math.PI):0;if(starT<.9){STAR.position.x-=.55*dt;STAR.position.y-=.26*dt;}
  {const bo=D.sky==='melon'?.6:0;BUB.material.opacity=lerp(BUB.material.opacity,bo,k*2);if(BUB.material.opacity>.01){const a=BUB.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]+=(.05+(i%7)*.012)*dt;a[i]+=Math.sin(T*2+i)*.01*dt;if(a[i+1]>.56){a[i+1]-=1.12;a[i]=(Math.random()-.5)*AS;}}BUB.geometry.attributes.position.needsUpdate=true;}}
- {GOLD.material.opacity=lerp(GOLD.material.opacity,fin==='gold'?.95:0,k*2);if(GOLD.material.opacity>.01){const a=GOLD.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=(.035+(i%5)*.006)*dt;a[i]+=Math.sin(T*.9+i*1.7)*.025*dt;if(a[i+1]<-.56){a[i+1]+=1.12;a[i]=(Math.random()-.5)*AS;}}GOLD.geometry.attributes.position.needsUpdate=true;GOLD.material.size=(22+Math.sin(T*3)*4)/PR;}}
+ GOLDS.forEach((G,gi)=>{const m=G.material,tw=.6+.4*Math.sin(T*(1.6+gi*.9)+gi*2.1);m.opacity=lerp(m.opacity,fin==='gold'?tw:0,k*3);if(m.opacity>.01){const a=G.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=(.02+gi*.012+(i%5)*.005)*dt;a[i]+=Math.sin(T*(.7+gi*.3)+i*1.7)*.03*dt;if(a[i+1]<-.56){a[i+1]+=1.12;a[i]=(Math.random()-.5)*AS;}}G.geometry.attributes.position.needsUpdate=true;m.size=G.sz*(.85+.15*Math.sin(T*2.3+gi))/PR;}});
  SMOKE.forEach((m,i)=>{m.material.opacity=lerp(m.material.opacity,0,k*(i?1.4:2));m.material.map.offset.x+=dt*(i?.012:-.008);m.position.y=-.06+Math.sin(T*.3+i)*.01;});
  {if(fin==='pea')peaT+=dt;else peaT=0;const e=clamp(peaT/5,0,1),es=e*e*(3-2*e);PEA.material.color.copy(PEA_A).lerp(PEA_B,es);PEA.material.opacity=lerp(PEA.material.opacity,fin==='pea'?.07+es*.05:0,k*2);PEA_SKY.lerp(fin==='pea'?PEA_T.clone().lerp(PEA_T2,es):PEA_W,k*1.5);}
  // 外の舞うもの
