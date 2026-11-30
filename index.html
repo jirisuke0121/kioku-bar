@@ -373,12 +373,12 @@ const MAIN_STORIES=[
   after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']},
  {who:'八百屋の息子',key:'yaoya',face:'yaoya',road:'shotengai',gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
   text:'親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。……先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
-  think:{sky:'のどをつぶした、と苦笑いしている。晴れた色でも、沈みきった色でもなさそうだ。',season:'来年までに、と急いでいる。胸の内は、静かではないらしい。',land:'親父さんが店先を降りる。この人は今、どんな場所に立っているのか。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
+  think:{sky:'のどをつぶした、と苦笑いしている。晴れた色でも、沈みきった色でもなさそうだ。',season:'来年までに、のところで早口になった。胸の内は、せわしなく鳴っているらしい。',land:'親父さんが店先を降りる。この人は今、どんな場所に立っているのか。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
   clue:['三日で、のどをつぶしました','来年までに、なんとかしなきゃと思って','親父が、来年で店先を降りる'],
-  miss:{sky:'うまいです。……でも、思い出しかけたものは、笑えるような、苦いような色をしていた気がして。',season:'……何か浮かびかけたのに。もっと、胸がせわしなく鳴っていた気がするんです。',land:'近いんですが……どっちへ行くか、決めなきゃいけない場所だった気がして。'},
+  miss:{sky:'うまいです。……でも、思い出しかけたものは、笑えるような、苦いような色をしていた気がして。',season:'……何か浮かびかけたのに。もっと、胸がせわしなく鳴っていた気がするんです。',land:'近いんですが……今の僕は、どっちへ行くか決めなきゃいけない所にいる気がして。'},
   missAll:'うまいです。……でも、何も浮かんできませんでした。もう少しだけ、聞いてもらえますか。',
   scenes:[
-   {f:1,at:[.5,.5,1],t:'……あれ。うちの店だ。'},
+   {f:1,at:[.5,.5,1],t:'……あれ。うちの店だ。夏の夕方で、踏切の音がしてた。'},
    {f:1,at:[.24,.52,1.5],t:'小学生の頃です。箱のトマトを一つずつ見比べて、どれが甘いか確かめてた。'},
    {f:0,at:[.26,.47,2.3],t:'おしりに星みたいな筋が出てるのが甘いって気づいて、夢中になって。'},
    {f:1,at:[.12,.44,1.9],t:'見つけたら、誰かに言いたくてね。でも声は出せないから、段ボールに書いたんです。「ほしのあるトマトが、あまいです」って。'},
@@ -747,7 +747,7 @@ for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']);
  addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']);
  [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
- [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),6.5,dp,()=>D.sky===tm&&D.land===ld,[ld]));
+ [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),7.6,dp,()=>D.sky===tm&&D.land===ld,[ld]));/* ベンチとバス停は、紫陽花に隠れないよう季節の絵より手前に描く */
  ARTS.slice(n0).forEach(A=>A.tm=tm);}
 const SEAS=['spring','summer','autumn','winter','rainy'],LANDS=['pole','torii','rail','mint','orange'];
 const slotOf=k=>SEAS.includes(k)||k==='summer-cloud'?'season':LANDS.includes(k)?'land':'sky';
