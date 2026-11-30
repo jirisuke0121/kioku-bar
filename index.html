@@ -384,7 +384,7 @@ const MAIN_STORIES=[
    {f:1,at:[.36,.25,1.6],hush:1,t:'……そうか。あいつ、あの晩、ひとことも励まさなかったんだ。それが、いちばん効いたんだった。'},
    {f:0,at:[.62,.32,1.1],glow:1,t:'言葉なんか、探さなくてよかったんだな。……今夜は俺が、遠回りに付き合う番だ。'}],
   after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']},
- {who:'八百屋の息子',key:'yaoya',face:'yaoya',gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
+ {who:'八百屋の息子',key:'yaoya',face:'yaoya',road:'shotengai',gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
   text:'親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。……先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
   think:{sky:'のどをつぶした、と苦笑いしている。晴れた色でも、沈みきった色でもなさそうだ。',season:'来年までに、と急いでいる。胸の内は、静かではないらしい。',land:'親父さんが店先を降りる。この人は今、どんな場所に立っているのか。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
   clue:['三日で、のどをつぶしました','来年までに、なんとかしなきゃと思って','親父が、来年で店先を降りる'],
@@ -733,11 +733,14 @@ function addArt(file,order,depth,cond,replaces){const u={tMap:{value:blankTex},t
  Object.assign(u,rvU());const m=new THREE.Mesh(AG,new THREE.ShaderMaterial({uniforms:u,vertexShader:QV,fragmentShader:LYF,...premul}));m.renderOrder=order;m.visible=false;sD.add(m);
  const A={file,m,u,depth,cond,replaces,rev:0,ready:false,loading:false,failed:false};ARTS.push(A);return A;}
 function loadArt(A){if(A.loading)return;A.loading=true;new THREE.TextureLoader().load('art/'+A.file,t=>{t.colorSpace=THREE.SRGBColorSpace;A.u.tMap.value=t;A.ready=true;},undefined,()=>{A.failed=true;});}
+/* 道と家並みは、お客さんごとに差し替えられる（話に road があれば art/(dir)02_road_<road>.webp を使う） */
+const ROADS=['shotengai'],curRoad=()=>{const o=S.queue&&S.queue[S.idx];return o&&o.road||null;};
 const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'02_road_houses.webp'},night:{dir:'night/',road:'02_road_houses.webp'}};
 for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  const n0=ARTS.length;
  addArt(f('01_sky.webp'),2.5,.06,()=>D.sky===tm,['clouds','summer-cloud']);
- addArt(f(A.road),4.5,.3,()=>D.sky===tm,['far','ground']);
+ addArt(f(A.road),4.5,.3,()=>D.sky===tm&&!curRoad(),['far','ground']).road=null;
+ ROADS.forEach(r=>addArt(f(`02_road_${r}.webp`),4.5,.3,()=>D.sky===tm&&curRoad()===r,['far','ground']).road=r);
  addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']);
  addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']);
  addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']);
@@ -951,7 +954,7 @@ const LB={v:{sky:null,season:null,land:null},asked:[],serves:0,hit:false,clar:0,
 function labMix(slot){const ks=LABD[slot],x=LB.v[slot]*(ks.length-1),i=Math.min(ks.length-2,Math.floor(x)),f=x-i;return {i,g:f<.1?0:f>.9?1:f};}
 const labSkyW=tm=>{const {i,g}=labMix('sky');return tm==='day'?(i===0?1-g:0):tm==='night'?(i===1?g:0):(i===0?g:1-g);};
 function labPl(slot,key){const {i,g}=labMix(slot),j=LABD[slot].indexOf(key);return j===i?1-g:j===i+1?g:0;}
-function labW(A){if(LB.v.sky==null||!D.sky)return 0;const o=S.queue[S.idx];if(!o)return 0;const k=LB.k||0,base=A.tm==='dusk'?1:labSkyW(A.tm);let pos,ans;
+function labW(A){if(LB.v.sky==null||!D.sky)return 0;if('road' in A&&A.road!==curRoad())return 0;const o=S.queue[S.idx];if(!o)return 0;const k=LB.k||0,base=A.tm==='dusk'?1:labSkyW(A.tm);let pos,ans;
  if(A.slot==='sky'){pos=base;ans=A.tm==='dusk'||A.tm===o.sky?1:0;}
  else{const sl=A.slot,key=A.replaces[0];if(LB.v[sl]==null||!D[sl])return 0;pos=base*labPl(sl,key);ans=A.tm===o.sky&&key===o[sl]?1:0;}
  return pos+(ans-pos)*k;}
