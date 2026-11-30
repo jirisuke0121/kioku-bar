@@ -163,6 +163,8 @@ html:not([data-version="archive"]) #artBtn{display:none}
 .ac .ph{display:grid;place-items:center;color:var(--mute);font-size:22px}
 .ac figcaption{font:500 16px/1.7 "Shippori Mincho",serif}.ac small{display:block;font:500 12px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--accent);margin-bottom:2px}
 .ac.lock figcaption{color:var(--mute);font-size:14px}
+.ac.go{cursor:pointer;transition:border-color .2s,background .2s}.ac.go:hover,.ac.go:focus-visible{border-color:var(--accent);background:rgba(255,255,255,.08);outline:none}
+.ac .again{display:block;margin-top:4px;font:700 12.5px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--accent)}
 .reads{text-align:left;display:grid;gap:8px;margin:12px 0 6px}
 .rd{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .rd.ok{border-color:rgba(166,230,184,.4)}
@@ -1105,8 +1107,14 @@ function closeModal(id){$(id).hidden=true;}
 let ALBUM=[];try{ALBUM=JSON.parse(localStorage.getItem('kioku-bar-album-v1')||'[]')||[];}catch(e){}if(!Array.isArray(ALBUM))ALBUM=[];
 function albumAdd(k){if(ALBUM.includes(k))return false;ALBUM.push(k);try{localStorage.setItem('kioku-bar-album-v1',JSON.stringify(ALBUM));}catch(e){}return true;}
 function openAlbum(){const n=MAIN_STORIES.filter(o=>ALBUM.includes(o.key)).length;
- $('bookCard').innerHTML=`<h2>思い出のアルバム</h2><p style="color:var(--mute);margin:0">よみがえった記憶 ${n} / ${MAIN_STORIES.length}</p><div class="album">${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?`<figure class="ac">${o.noart?'<div class="ph" style="font-size:12px">絵は準備中</div>':`<img src="art/memory/${o.key}.webp" alt="" loading="lazy">`}<figcaption><small>${esc(o.who)}</small>「${esc(o.gift)}」</figcaption></figure>`:`<figure class="ac lock"><div class="ph">？</div><figcaption><small>${esc(o.who)}</small>まだ、思い出していない</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
+ $('bookCard').innerHTML=`<h2>思い出のアルバム</h2><p style="color:var(--mute);margin:0">よみがえった記憶 ${n} / ${MAIN_STORIES.length}</p>${n&&!MW?'<p style="color:var(--mute);margin:6px 0 0;font-size:13px">思い出した人には、もう一度会えます。</p>':''}<div class="album">${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?`<figure class="ac${MW?'':' go'}"${MW?'':` data-key="${o.key}" role="button" tabindex="0"`}>${o.noart?'<div class="ph" style="font-size:12px">絵は準備中</div>':`<img src="art/memory/${o.key}.webp" alt="" loading="lazy">`}<figcaption><small>${esc(o.who)}</small>「${esc(o.gift)}」${MW?'':'<span class="again">もう一度会う ›</span>'}</figcaption></figure>`:`<figure class="ac lock"><div class="ph">？</div><figcaption><small>${esc(o.who)}</small>まだ、思い出していない</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
  $('book').hidden=false;$('bookClose').onclick=()=>closeModal('book');}
+/* 思い出した人には、アルバムからもう一度会える（初回は決まった順。まだ会っていない人は選べない） */
+function replayCustomer(key){if(MW||ARCHIVE_MODE||!ALBUM.includes(key))return;const base=SHELF_MODE&&key==='yaoya'?SHELF_STORY:MAIN_STORIES.find(o=>o.key===key);if(!base)return;
+ closeModal('book');if(dictOpen)showDict(dictOpen);stopTheme();silT=0;clearGlass();S.active=false;$('result').hidden=true;
+ const o={...base};S.queue=[o];S.idx=0;S.results=[];if(!o.noart){const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';}setTimeout(showCustomer,800);}
+const albumGo=e=>{const f=e.target.closest('.ac.go');if(f)replayCustomer(f.dataset.key);};
+$('bookCard').addEventListener('click',albumGo);$('bookCard').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ac.go')){e.preventDefault();albumGo(e);}});
 $('bookBtn').onclick=ARCHIVE_MODE?openBook:openAlbum;if(!ARCHIVE_MODE)$('bookBtn').textContent='アルバム';
 $('book').addEventListener('click',e=>{if(e.target.id==='book')closeModal('book');});
 setTimeout(()=>{if(!ART)prePaint();},700);
