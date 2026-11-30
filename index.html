@@ -195,6 +195,13 @@ html:not([data-version="archive"]) #artBtn{display:none}
 .ry{font-size:12px;color:var(--mute);margin-top:2px!important}
 .new{display:inline-block;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:20px;padding:2px 10px}
 .cardacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.mwimg{display:block;width:min(100%,300px);margin:8px auto 0;border-radius:12px;border:1px solid var(--line)}
+.ava.mwava{background:radial-gradient(circle at 50% 40%,#9fe8b8,#2a6b4e 70%)}
+#rows.mw .chips{grid-auto-columns:calc((100% - 12px)/3.15);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#rows.mw .chips::-webkit-scrollbar{display:none}
+#rows.mw .chip b{font-size:12.5px}
+.chip.nw::after{content:'新';position:absolute;top:3px;right:5px;font:700 9px/1 "Zen Kaku Gothic New",sans-serif;color:#9fe8b8}
+.acts.mw{grid-template-columns:1fr 1.6fr}
 #resultCard .cardacts,#bookCard .cardacts{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:16px 20px 22px;background:linear-gradient(rgba(13,19,40,0),rgba(13,19,40,.97) 34%);z-index:1}
 @media (max-height:820px){.rhead .thumb,.rhead .face{width:112px}}
 .strip{display:flex;justify-content:center;gap:8px;padding:4px 0 8px}
@@ -274,7 +281,7 @@ html:not([data-version="archive"]) #artBtn{display:none}
     <p class="lead archive-version">いらっしゃいませ。<br>ここは、もう一度見たい景色を<br>一杯にしてお出しする店です。</p>
     <p class="note main-version">お客さんは、言葉にならない気持ちを抱えてやってきます。話から<b>今の胸の内</b>を読み取って、一杯を作ってください。<b>ベース</b>は気持ちの色、<b>香り</b>は胸の内の動き、<b>飾り</b>はどんな日か。ぴったり合うと、忘れていた記憶がよみがえります。</p>
     <p class="note archive-version">お客さんの話から<b>あの日の気持ち</b>を読み取って、一杯を作ってください。<b>ベース</b>はその時の気持ちの色、<b>香り</b>は胸の内の動き、<b>飾り</b>はどんな一日だったか。材料を一滴落とすたびに、グラスの中に景色がにじみ出ます。記憶どおりの一杯を出せると、常連さんの話が次の夜に続きます。グラスはドラッグで少し傾けられます。</p>
-    <div class="cardacts"><button class="btn pri" id="openBtn" disabled>準備中…</button></div>
+    <div class="cardacts"><button class="btn" id="mawaiBtn" hidden>賄いをつくる</button><button class="btn pri" id="openBtn" disabled>準備中…</button></div>
     <a class="version-link archive-version" href="./index.html">現行版へ戻る</a>
   </div>
 </div>
@@ -302,13 +309,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- データ ---------- */
 const ING={
- sky:[{k:'day',n:'青空ソーダ',e:'昼',t:'晴れやか',c:'#6fb6ff'},{k:'dusk',n:'夕焼けジン',e:'夕方',t:'ほろ苦い',c:'#ff9a4d'},{k:'night',n:'月夜ブルー',e:'夜',t:'しんみり',c:'#6a7ff0'}],
- season:[{k:'spring',n:'桜シロップ',e:'春',t:'はじまり',c:'#ff9cc6'},{k:'summer',n:'ラムネ',e:'夏',t:'高鳴り',c:'#8fe3ff'},{k:'autumn',n:'もみじ酒',e:'秋',t:'名残',c:'#ff7034'},{k:'winter',n:'雪見ミルク',e:'冬',t:'ぬくもり',c:'#e3ecff'}],
- land:[{k:'pole',n:'レモンピール',e:'電柱',t:'ふだんの日',c:'#ffd23a'},{k:'torii',n:'チェリー',e:'鳥居',t:'特別な日',c:'#e8344a'},{k:'rail',n:'オリーブ',e:'踏切',t:'分かれ道',c:'#9cc040'}]
+ sky:[{k:'day',n:'青空ソーダ',e:'昼',t:'晴れやか',c:'#6fb6ff'},{k:'dusk',n:'夕焼けジン',e:'夕方',t:'ほろ苦い',c:'#ff9a4d'},{k:'night',n:'月夜ブルー',e:'夜',t:'しんみり',c:'#6a7ff0'},{k:'melon',n:'メロンソーダ',e:'クリームソーダの空',t:'なつかしい',c:'#4fdc7e',extra:1}],
+ season:[{k:'spring',n:'桜シロップ',e:'春',t:'はじまり',c:'#ff9cc6'},{k:'summer',n:'ラムネ',e:'夏',t:'高鳴り',c:'#8fe3ff'},{k:'autumn',n:'もみじ酒',e:'秋',t:'名残',c:'#ff7034'},{k:'winter',n:'雪見ミルク',e:'冬',t:'ぬくもり',c:'#e3ecff'},{k:'rainy',n:'すみれリキュール',e:'梅雨',t:'しっとり',c:'#9b82e8',extra:1,art:'10_rainy_hydrangea.webp'}],
+ land:[{k:'pole',n:'レモンピール',e:'電柱',t:'ふだんの日',c:'#ffd23a'},{k:'torii',n:'チェリー',e:'鳥居',t:'特別な日',c:'#e8344a'},{k:'rail',n:'オリーブ',e:'踏切',t:'分かれ道',c:'#9cc040'},{k:'mint',n:'ミント',e:'木陰のベンチ',t:'ひと休みの日',c:'#5fd39a',extra:1,art:'11_mint_bench.webp'},{k:'orange',n:'ドライオレンジ',e:'バス停',t:'誰かを待つ日',c:'#ff9e3d',extra:1,art:'12_orange_busstop.webp'}]
 };
-const SHORT={day:'昼',dusk:'夕',night:'夜',spring:'春',summer:'夏',autumn:'秋',winter:'冬',pole:'電柱',torii:'鳥居',rail:'踏切'};
+const SHORT={melon:'緑',rainy:'梅雨',mint:'ベンチ',orange:'バス停',day:'昼',dusk:'夕',night:'夜',spring:'春',summer:'夏',autumn:'秋',winter:'冬',pole:'電柱',torii:'鳥居',rail:'踏切'};
 const LAB={sky:'ベース',season:'香り',land:'飾り',fin:'仕上げ'};
-const SKYW={day:'青空',dusk:'夕焼け',night:'月夜'},SEAW={spring:'桜',summer:'入道雲',autumn:'紅葉',winter:'雪'},LANDW={pole:'電線',torii:'鳥居',rail:'踏切'};
+const SKYW={day:'青空',dusk:'夕焼け',night:'月夜',melon:'クリームソーダの空'},SEAW={spring:'桜',summer:'入道雲',autumn:'紅葉',winter:'雪',rainy:'紫陽花'},LANDW={pole:'電線',torii:'鳥居',rail:'踏切',mint:'木陰のベンチ',orange:'バス停'};
 const ORDERS=[
  {who:'仕事帰りの女性',text:'中学最後の年、部活をやめた日の帰り道なんです。いつもと同じ道なのに、心臓がずっとどきどきうるさくて。泣きそうなのをごまかしながら歩きました。悔しくて、でも少しだけ肩の荷が下りたような……そんな一日でした。',clue:['悔しくて、でも少しだけ肩の荷が下りたような','心臓がずっとどきどきうるさくて','いつもと同じ道なのに'],sky:'dusk',season:'summer',land:'pole',thanks:'……ああ、この空です。あの日の私に、よく頑張ったねって言えそう。',talk:['どうして、やめたんですか','膝を壊したんです。今は、走り回るのが仕事みたいな毎日ですけどね。']},
  {who:'大学生',text:'上京する前の日、祖母とお参りに行ったんです。家で過ごす最後の日で、ふたりとも口数が少なくて、しんとしてて。祖母は「行っておいで」って、それだけ。明日から始まるんだって、そっと背中を押された気がしました。',clue:['ふたりとも口数が少なくて、しんとしてて','明日から始まるんだって','家で過ごす最後の日'],sky:'night',season:'spring',land:'torii',thanks:'……おばあちゃん、元気かな。今度の春休み、帰ります。',talk:['今も、お手紙を？','はい。字が少しずつ震えてきてて。だから、早く帰らなきゃって。']},
@@ -417,11 +424,11 @@ const LAB_STORY={who:'通勤中の会社員',key:'kaisha',gift:MAIN_STORIES[0].g
  exact:'すっと軽いのに、ほんの少し苦い。あったかいのに、もうすぐ過ぎていく。……全部、そのままです。',
  hazy:[{f:1,at:[.5,.5,1],t:'……あれ。この空、どこかで……'},{f:2,at:[.46,.62,1.5],t:'寒い朝……だった気がするのに。そこから先が、出てこない。'},{f:2,at:[.5,.45,1.15],t:'……思い出せそうで、思い出せなくて。でも、ありがとうございました。また、来ますね。'}],
  scenes:MAIN_STORIES[0].scenes,after:MAIN_STORIES[0].after};
-const FIN=[{k:'rain',n:'雨上がりトニック',e:'雨',c:'#9fb6d0'},{k:'fire',n:'花火リキュール',e:'花火',c:'#ff6a8a'},{k:'star',n:'流れ星シュガー',e:'流れ星',c:'#fff1a8'}];
-const FINW={rain:'雨',fire:'花火',star:'流れ星'};
+const FIN=[{k:'rain',n:'雨上がりトニック',e:'雨',c:'#9fb6d0'},{k:'fire',n:'花火リキュール',e:'花火',c:'#ff6a8a'},{k:'star',n:'流れ星シュガー',e:'流れ星',c:'#fff1a8'},{k:'pea',n:'バタフライピー',e:'色変わり',c:'#5a74ff',extra:1},{k:'smoke',n:'スモーク',e:'朝もや',c:'#cfd5e0',extra:1},{k:'gold',n:'金箔',e:'光の粒',c:'#ffd36a',extra:1}];
+const FINW={rain:'雨',fire:'花火',star:'流れ星',pea:'色変わり',smoke:'朝もや',gold:'光の粒'};
 const PART={sky:'空の色',season:'季節',land:'あの場所の目印'},PARTS={sky:'ベース',season:'香り',land:'飾り'};
 /* 外れた時に、お客さんが語る「あの日の気持ち」 */
-const FEELP={day:'晴れやかだった',dusk:'ほろ苦かった',night:'しんみりしていた',spring:'何かが始まる感じがしていた',summer:'胸が高鳴っていた',autumn:'名残惜しかった',winter:'あたたかかった',pole:'なんでもない日だった',torii:'特別な日だった',rail:'分かれ道に立っていた'};
+const FEELP={melon:'なつかしかった',rainy:'しっとりしていた',mint:'ひと休みしていた',orange:'誰かを待っていた',day:'晴れやかだった',dusk:'ほろ苦かった',night:'しんみりしていた',spring:'何かが始まる感じがしていた',summer:'胸が高鳴っていた',autumn:'名残惜しかった',winter:'あたたかかった',pole:'なんでもない日だった',torii:'特別な日だった',rail:'分かれ道に立っていた'};
 
 /* ---------- 描画の土台 ---------- */
 const canvas=$('c');
@@ -732,22 +739,28 @@ const ARTS=[];
 function addArt(file,order,depth,cond,replaces){const u={tMap:{value:blankTex},tGlow:{value:blankTex},tOver:{value:blankTex},uMul:{value:new THREE.Color(1,1,1)},uSil:{value:0},uSilC:{value:new THREE.Color()},uHaze:{value:0},uHazeC:{value:new THREE.Color()},uRim:{value:0},uRimC:{value:new THREE.Color()},uSun:{value:new THREE.Vector2(.5,.5)},uGlowAmt:{value:0},uOver:{value:0},uLift:{value:0},uRev:{value:0},uA:{value:1},uGam:{value:1}};
  Object.assign(u,rvU());const m=new THREE.Mesh(AG,new THREE.ShaderMaterial({uniforms:u,vertexShader:QV,fragmentShader:LYF,...premul}));m.renderOrder=order;m.visible=false;sD.add(m);
  const A={file,m,u,depth,cond,replaces,rev:0,ready:false,loading:false,failed:false};ARTS.push(A);return A;}
-function loadArt(A){if(A.loading)return;A.loading=true;new THREE.TextureLoader().load('art/'+A.file,t=>{t.colorSpace=THREE.SRGBColorSpace;A.u.tMap.value=t;A.ready=true;},undefined,()=>{A.failed=true;});}
-const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'02_road_houses.webp'},night:{dir:'night/',road:'02_road_houses.webp'}};
+/* メロンソーダの空：昼の空の絵を、青→エメラルド、雲はバニラ色に塗り直す */
+function recolorMelon(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+ const h=-52*Math.PI/180,co=Math.cos(h),si=Math.sin(h),M=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.14,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];
+ for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];let R=M[0]*r+M[1]*gg+M[2]*b,G=M[3]*r+M[4]*gg+M[5]*b,B=M[6]*r+M[7]*gg+M[8]*b;const l=(r+gg+b)/765,w=clamp((l-.62)/.3,0,1);const Y=.3*R+.59*G+.11*B;R=(Y+(R-Y)*.42)*1.1+62;G=(Y+(G-Y)*.42)*1.1+62;B=(Y+(B-Y)*.42)*1.1+62;R=lerp(R,r*1.02,w);G=lerp(G,gg,w);B=lerp(B,b*.95,w);p[i]=clamp(R,0,255);p[i+1]=clamp(G,0,255);p[i+2]=clamp(B,0,255);}
+ g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function loadArt(A){if(A.loading)return;A.loading=true;if(A.recolor){const im=new Image();im.onload=()=>{A.u.tMap.value=recolorMelon(im);A.ready=true;};im.onerror=()=>{A.failed=true;};im.src='art/'+A.file;return;}new THREE.TextureLoader().load('art/'+A.file,t=>{t.colorSpace=THREE.SRGBColorSpace;A.u.tMap.value=t;A.ready=true;},undefined,()=>{A.failed=true;});}
+const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'02_road_houses.webp'},night:{dir:'night/',road:'02_road_houses.webp'},melon:{dir:'day/',road:'02_road_houses.webp',recolor:'melon'}};
 for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  const n0=ARTS.length;
- addArt(f('01_sky.webp'),2.5,.06,()=>D.sky===tm,['clouds','summer-cloud']);
+ addArt(f('01_sky.webp'),2.5,.06,()=>D.sky===tm,['clouds','summer-cloud']).recolor=A.recolor;
  addArt(f(A.road),4.5,.3,()=>D.sky===tm,['far','ground']);
  addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']);
  addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']);
  addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']);
- [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
+ [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
+ [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),6.5,dp,()=>D.sky===tm&&D.land===ld,[ld]));
  ARTS.slice(n0).forEach(A=>A.tm=tm);}
-const SEAS=['spring','summer','autumn','winter'],LANDS=['pole','torii','rail'];
+const SEAS=['spring','summer','autumn','winter','rainy'],LANDS=['pole','torii','rail','mint','orange'];
 const slotOf=k=>SEAS.includes(k)||k==='summer-cloud'?'season':LANDS.includes(k)?'land':'sky';
 for(const L of LAYERS)L.slot=slotOf(L.key);for(const A of ARTS)A.slot=slotOf(A.replaces[0]);
 /* [横の伸び, 縦の伸び, 模様の細かさ, 出方] 出方: 1=沈殿が舞い上がる 2=泡 3=霜 4=花びら 5=水彩 6=形が集まる */
-const RVP={day:[1,1,2.2,1],dusk:[1,1,2.2,1],night:[1,1,2.2,1],spring:[1,1,6,4],summer:[1,1,9,2],autumn:[1,1,2.4,5],winter:[1,1,5,3],pole:[.35,1.7,3,6],torii:[1,.85,2,6],rail:[.45,1.5,4,6]};
+const RVP={melon:[1,1,2.2,2],rainy:[1,1,5,5],mint:[.6,1.2,3,6],orange:[.6,1.2,3,6],day:[1,1,2.2,1],dusk:[1,1,2.2,1],night:[1,1,2.2,1],spring:[1,1,6,4],summer:[1,1,9,2],autumn:[1,1,2.4,5],winter:[1,1,5,3],pole:[.35,1.7,3,6],torii:[1,.85,2,6],rail:[.45,1.5,4,6]};
 const RVS={};
 function setRV(slot,k,c){const p=RVP[k],dx=slot==='land'?.64:.5+(Math.random()-.5)*.12,dy=slot==='sky'?.08:slot==='land'?.42:.45;RVS[slot]={sty:new THREE.Vector4(p[0],p[1],p[2],p[3]),drop:new THREE.Vector2(dx,dy),ink:c.clone().multiplyScalar(.85)};}
 function applyRV(L){const u=L.u,s=L.sty;u.uClk.value=T;if(!s){u.uSty.value.w=0;return;}u.uSty.value.copy(s.sty);u.uDrop.value.copy(s.drop);u.uInk.value.copy(s.ink);}
@@ -762,6 +775,15 @@ const FWN=320,FW=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('positi
 const bursts=[];let fwNext=0,fwSlot=0;
 const starTex=ctex(128,8,g=>{const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,250,230,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,2,128,4);});
 const STAR=new THREE.Mesh(new THREE.PlaneGeometry(.32,.012),new THREE.MeshBasicMaterial({map:starTex,transparent:true,opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));STAR.renderOrder=8.7;STAR.rotation.z=.44;sD.add(STAR);let starT=9,starNext=1;
+/* 賄いの材料の演出：メロンソーダの泡・金箔・スモーク・バタフライピー */
+const ptsLayer=(n,tex,size,color,add,init)=>{const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:size/PR,sizeAttenuation:false,map:tex,color,transparent:true,depthWrite:false,depthTest:false,opacity:0,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));return o;};
+const BUB=ptsLayer(170,dotTex,6,'#f2fff4',true);BUB.renderOrder=8.4;sD.add(BUB);
+const GOLD=ptsLayer(80,sparkTex,24,'#ffc84a',true);GOLD.renderOrder=8.65;sD.add(GOLD);
+const fogTex=ctex(512,256,(g,w,h)=>{for(let i=0;i<90;i++){const x=Math.random()*w,y=h*(.5+Math.pow(Math.random(),.7)*.45),r=20+Math.random()*60,sy=.28+Math.random()*.25,a=.06+Math.random()*.12;for(const dx of[-w,0,w]){g.save();g.translate(x+dx,y);g.scale(1,sy);const gr=g.createRadialGradient(0,0,0,0,0,r*2);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-r*2,-r*2,r*4,r*4);g.restore();}}});fogTex.wrapS=THREE.RepeatWrapping;
+const SMOKE=[0,1].map(i=>{const t=fogTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.x=i?1.4:1;const m=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({map:t,color:'#eef2fa',transparent:true,opacity:0,depthTest:false,depthWrite:false}));m.renderOrder=8.8+i*.01;sD.add(m);return m;});
+const peaTex=ctex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,.25)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+const PEA=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({map:peaTex,color:'#3d6bff',transparent:true,opacity:0,depthTest:false,depthWrite:false}));PEA.renderOrder=8.95;sD.add(PEA);let peaT=0;
+const PEA_A=new THREE.Color('#3d6bff'),PEA_B=new THREE.Color('#b35cff');
 
 /* ---------- 液体 ---------- */
 const LU={tScene:{value:RT.texture},tPrev:{value:RT2.texture},uMix:{value:1},uStir:{value:0},uSpin:{value:1},uSC:{value:new THREE.Vector2(.5,.5)},uDyeC:{value:new THREE.Color(1,1,1)},uDyeT:{value:99},uFocus:{value:1},uRect:{value:new THREE.Vector4(0,0,1,1)},uFillY:{value:BY0},uTint:{value:new THREE.Color(1,1,1)},uTintB:{value:new THREE.Color(1,1,1)},uBY0:{value:BY0+.03},uTintAmt:{value:.05},uTime:{value:0},uWob:{value:0},uTop:{value:0},uAlpha:{value:0}};
@@ -814,7 +836,7 @@ function splash(x,y,c,st){const P=SPLP[st]||SPLP.sky,n=P.n,p=new Float32Array(n*
 /* 外を舞うもの */
 const PO=(()=>{const n=150,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*5;p[i*3+1]=Math.random()*4;p[i*3+2]=(Math.random()-.5)*3;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({size:.05,map:sparkTex,transparent:true,depthWrite:false,opacity:.6,color:'#ffffff'}));})();
 PO.renderOrder=6;scene.add(PO);
-const PSTYLE={none:{tex:sparkTex,c:'#dfe8ff',s:.05,v:-.05,sw:.05,o:.45},spring:{tex:petalTex,c:'#ffc0d8',s:.085,v:.28,sw:.25,o:.9},summer:{tex:sparkTex,c:'#c8f4ff',s:.06,v:-.18,sw:.06,o:.75},autumn:{tex:leafTex,c:'#ff8a3a',s:.09,v:.32,sw:.3,o:.9},winter:{tex:dotTex,c:'#ffffff',s:.07,v:.22,sw:.15,o:.9}};
+const PSTYLE={rainy:{tex:dotTex,c:'#c9c0ff',s:.045,v:.6,sw:.02,o:.6},none:{tex:sparkTex,c:'#dfe8ff',s:.05,v:-.05,sw:.05,o:.45},spring:{tex:petalTex,c:'#ffc0d8',s:.085,v:.28,sw:.25,o:.9},summer:{tex:sparkTex,c:'#c8f4ff',s:.06,v:-.18,sw:.06,o:.75},autumn:{tex:leafTex,c:'#ff8a3a',s:.09,v:.32,sw:.3,o:.9},winter:{tex:dotTex,c:'#ffffff',s:.07,v:.22,sw:.15,o:.9}};
 const DSTYLE={spring:{tex:petalTex,c:'#ffd3e2',s:9,v:.06,sw:.05,o:.95},summer:{tex:dotTex,c:'#e8ff9a',s:6,v:-.02,sw:.03,o:0},autumn:{tex:leafTex,c:'#ff7a2c',s:11,v:.08,sw:.06,o:.95},winter:{tex:dotTex,c:'#ffffff',s:7,v:.07,sw:.03,o:.95}};
 
 /* ガーニッシュ */
@@ -823,6 +845,8 @@ function makeGarnish(k){const g=new THREE.Group();
  if(k==='torii'){g.add(new THREE.Mesh(new THREE.SphereGeometry(.085,24,16),std('#d4102c',{roughness:.18,emissive:'#3a0008'})));const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,.07,0),new THREE.Vector3(.02,.22,0),new THREE.Vector3(.11,.34,0));g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,12,.007,6),std('#5b2a12',{roughness:.7})));}
  if(k==='pole'){const m=new THREE.Mesh(new THREE.TorusGeometry(.11,.026,10,32,Math.PI*1.5),std('#ffd23a',{roughness:.45,emissive:'#4a3300'}));m.rotation.x=Math.PI/2.4;g.add(m);}
  if(k==='rail'){const o=new THREE.Mesh(new THREE.SphereGeometry(.07,20,14),std('#7d9a32',{roughness:.3}));o.scale.set(1,1.3,1);g.add(o);const p=new THREE.Mesh(new THREE.SphereGeometry(.028,12,8),std('#d33'));p.position.y=.085;g.add(p);const pk=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.55,6),std('#caa46a',{roughness:.6}));pk.position.y=.13;pk.rotation.z=-.35;g.add(pk);}
+ if(k==='mint'){const lm=std('#3fbf6a',{roughness:.45,emissive:'#0a2a12',side:THREE.DoubleSide});[[0,.0,.2],[2.1,.02,.17],[4.2,.03,.15]].forEach(([a,y,sz])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),lm);l.scale.set(sz*.5,.012,sz);l.position.set(Math.cos(a)*.05,y,Math.sin(a)*.05);l.rotation.y=a;l.rotation.z=.25;g.add(l);});}
+ if(k==='orange'){const sl=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.02,32),std('#ff9a2e',{roughness:.4,emissive:'#4a1c00'}));sl.rotation.x=Math.PI/2.2;g.add(sl);const pul=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.022,32),std('#ffd08a',{roughness:.5,emissive:'#3a2000'}));pul.rotation.x=Math.PI/2.2;g.add(pul);}
  return g;}
 
 /* 客のシルエット（カウンターの向こう、ぼけた人影） */
@@ -846,6 +870,7 @@ const TIME={
  none:{top:'#8b9db4',mid:'#b3c0cf',hor:'#d9e0e7',sunC:'#ffffff',cLit:'#f4f6f9',cSh:'#b5c0cf',mul:'#e4e8ee',silC:'#6a7383',hazeC:'#d9e0e7',sunR:0,glow:0,rays:0,stars:0,under:0,cloudA:.8,rim:0,glowAmt:0,night:0,dusk:0,day:0,gam:1,sun:[.7,.8],sil:[0,0,0,0],haze:[.3,.15,.06,0]},
  day:{top:'#1d5ccc',mid:'#5a98e6',hor:'#c6e3ff',sunC:'#fff6e0',cLit:'#ffffff',cSh:'#a3b9da',mul:'#ffffff',silC:'#304060',hazeC:'#bfdaf6',sunR:.024,glow:.4,rays:.12,stars:0,under:0,cloudA:.95,rim:.3,glowAmt:0,night:0,dusk:0,day:1,gam:1.12,sun:[.8,.87],sil:[0,0,0,0],haze:[.32,.1,.03,0]},
  dusk:{top:'#25306a',mid:'#c65f88',hor:'#ff9a48',sunC:'#ffc878',cLit:'#ffb27a',cSh:'#6a4a86',mul:'#ffcaa2',silC:'#2a1a32',hazeC:'#ff9a5a',sunR:.042,glow:1.3,rays:.55,stars:0,under:1,cloudA:.95,rim:1.1,glowAmt:.4,night:.15,dusk:1,day:0,gam:1.85,sun:[.5,.445],sil:[.8,.82,.88,.92],haze:[.22,.06,.02,0]},
+ melon:{top:'#0c8c62',mid:'#3fcf8c',hor:'#dcffe9',sunC:'#fffbe6',cLit:'#fffdf3',cSh:'#c9e6c6',mul:'#f2fff0',silC:'#21503e',hazeC:'#c8f5da',sunR:.02,glow:.5,rays:.08,stars:0,under:0,cloudA:1,rim:.3,glowAmt:0,night:0,dusk:0,day:1,gam:1.1,sun:[.78,.86],sil:[0,0,0,0],haze:[.3,.1,.03,0]},
  night:{top:'#040a20',mid:'#0f1d4a',hor:'#253c74',sunC:'#f3f0dc',cLit:'#6475ab',cSh:'#1a2348',mul:'#55669e',silC:'#0a1030',hazeC:'#22386e',sunR:.022,glow:.28,rays:0,stars:1,under:.3,cloudA:.7,rim:.4,glowAmt:1,night:1,dusk:0,day:0,gam:1.3,sun:[.78,.85],sil:[.22,.25,.3,.35],haze:[.35,.1,.04,0]}};
 const CK=['top','mid','hor','sunC','cLit','cSh','mul','silC','hazeC'],NK=['sunR','glow','rays','stars','under','cloudA','rim','glowAmt','night','dusk','day','snow','gam'],AK=['sun','sil','haze'];
 const D={sky:null,season:null,land:null,fin:null};
@@ -879,6 +904,7 @@ const SONGS={
  dusk:{bpm:70,kind:'piano',chords:[[59,62,66],[55,59,62],[50,54,57],[57,61,64]],bass:[47,43,38,45],mel:[[78,76,74,73],[74,71,74,76],[78,81,78,76],[76,73,69,73]]},
  day:{bpm:92,kind:'pluck',chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],bass:[48,43,45,41],mel:[[76,79,76,74],[74,71,74,79],[76,72,76,79],[77,76,74,72]]},
  night:{bpm:62,kind:'box',chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],bass:[41,40,38,36],mel:[[84,81,79,81],[83,79,76,79],[81,77,76,74],[76,79,84,83]]}};
+SONGS.melon={bpm:84,kind:'box',chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],bass:[48,45,41,43],mel:[[79,76,72,76],[76,72,69,72],[77,72,69,72],[74,71,67,71]]};
 SONGS.none=SONGS.dusk;
 function ambience(a,out,season,fin,t0,dur){const nb=noise(a);
  const nz=(type,freq,q,vol,lfo)=>{const sr=a.createBufferSource();sr.buffer=nb;sr.loop=true;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+2);g.gain.setValueAtTime(vol,t0+dur);g.gain.linearRampToValueAtTime(0,t0+dur+2);sr.connect(f).connect(g).connect(out);if(lfo){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=lfo;lg.gain.value=vol*.8;l.connect(lg).connect(g.gain);l.start(t0);l.stop(t0+dur+2.2);}sr.start(t0);sr.stop(t0+dur+2.2);};
@@ -903,7 +929,7 @@ function stopTheme(fade=1.6){if(!BGM||!AC)return;const o=BGM.out,g=o.gain,t=AC.c
 /* 気分の下地と、注ぐたびに重なる音 */
 const MOOD={on:false,o:null,timer:0,next:0,bar:0,out:null,amb:{key:null,n:null},fin:{key:null,n:null}};
 function mPing(a,out,t,f,vol,dec,sw){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);if(sw)o.frequency.exponentialRampToValueAtTime(f*sw,t+.08);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(out);o.start(t);o.stop(t+dec+.05);}
-const NZS={summer:['bandpass',4800,6,.03,23],spring:['lowpass',500,.5,.028],winter:['lowpass',350,.7,.036],rain:['lowpass',2600,.3,.055]};
+const NZS={rainy:['lowpass',1800,.3,.04],summer:['bandpass',4800,6,.03,23],spring:['lowpass',500,.5,.028],winter:['lowpass',350,.7,.036],rain:['lowpass',2600,.3,.055]};
 function mNoise(slot,key){const a=AC,M=MOOD[slot];if(!a||!MOOD.out||M.key===key)return;const t=a.currentTime;
  if(M.n){const n=M.n;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>{try{n.src.stop();n.lfo&&n.lfo.stop();}catch(e){}},1400);M.n=null;}
  M.key=key;const sp=NZS[key];if(!sp)return;const [type,freq,q,vol,lfo]=sp,src=a.createBufferSource();src.buffer=noise(a);src.loop=true;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.5);src.connect(f).connect(g).connect(MOOD.out);src.start(t);let lo=null;if(lfo){lo=a.createOscillator();const lg=a.createGain();lo.frequency.value=lfo;lg.gain.value=vol*.8;lo.connect(lg).connect(g.gain);lo.start(t);}M.n={src,g,lfo:lo};}
@@ -929,11 +955,17 @@ function moodStop(fade=1){if(!MOOD.out||!AC){MOOD.on=false;return;}clearInterval
 
 /* ---------- 操作 ---------- */
 /* 気持ちの辞書（段の名前をタップ） */
-const FEELD={day:'迷いが晴れて、前を向けた気持ち',dusk:'嬉しさや悔しさに、少しの寂しさが混ざった気持ち',night:'静かに、ひとりで噛みしめる気持ち',spring:'ここから何かが始まる予感',summer:'胸がどきどき、わくわくする',autumn:'過ぎていくものを惜しむ気持ち',winter:'誰かや何かの、あたたかさ',pole:'いつもの道、なんでもない日',torii:'年に一度、記念の日、お参り',rail:'どちらへ進むか、別れの場所'};
+const FEELD={melon:'子どものころに戻ったような、なつかしい気持ち',rainy:'しとしと落ち着いて、自分の内側を見つめる気持ち',mint:'がんばった後に、ひと息つく日',orange:'誰かを待つ、来るのを楽しみにする日',day:'迷いが晴れて、前を向けた気持ち',dusk:'嬉しさや悔しさに、少しの寂しさが混ざった気持ち',night:'静かに、ひとりで噛みしめる気持ち',spring:'ここから何かが始まる予感',summer:'胸がどきどき、わくわくする',autumn:'過ぎていくものを惜しむ気持ち',winter:'誰かや何かの、あたたかさ',pole:'いつもの道、なんでもない日',torii:'年に一度、記念の日、お参り',rail:'どちらへ進むか、別れの場所'};
 const DICTH=ARCHIVE_MODE?{sky:'ベース：その時の気持ちの色',season:'香り：胸の内の動き',land:'飾り：どんな一日だったか'}:{sky:'ベース：今の気持ちの色',season:'香り：胸の内の動き',land:'飾り：今は、どんな日か'};
 let dictOpen=null;
+/* ---------- 賄い：閉店後、自分のための一杯を好きな材料で ---------- */
+let MW=false;const AVAIL={};
+const newFirst=a=>MW?[...a.filter(i=>i.extra),...a.filter(i=>!i.extra)]:a;
+const ingFor=slot=>newFirst(ING[slot].filter(i=>MW?(!i.art||AVAIL[i.k]):!i.extra));
+/* 絵が届いた材料だけ棚に並べる（art/day/ に置くと自動で出る） */
+let probed=false;function probeArt(){if(probed)return;probed=true;[...ING.season,...ING.land].filter(i=>i.art).forEach(i=>{const im=new Image();im.onload=()=>{AVAIL[i.k]=true;if(MW)drawRows();};im.src='art/day/'+i.art;});}
 function showDict(slot){dictOpen=dictOpen===slot?null:slot;const el=$('dict');document.querySelectorAll('.lab.dk').forEach(b=>b.classList.toggle('on',b.dataset.dict===dictOpen));
- if(!dictOpen){el.hidden=true;guide();return;}const oq=S.queue&&S.queue[S.idx];el.innerHTML=`<h3>${DICTH[slot]}</h3>${oq&&oq.think&&oq.think[slot]?`<p class="dth">マスターの胸の内：（${esc(oq.think[slot])}）</p>`:''}<dl>${ING[slot].map(i=>`<dt><i style="background:${i.c}"></i>${esc(i.t)}</dt><dd>${esc(FEELD[i.k])}</dd>`).join('')}</dl>`;el.hidden=false;guide();}
+ if(!dictOpen){el.hidden=true;guide();return;}const oq=S.queue&&S.queue[S.idx];el.innerHTML=`<h3>${DICTH[slot]}</h3>${oq&&oq.think&&oq.think[slot]?`<p class="dth">マスターの胸の内：（${esc(oq.think[slot])}）</p>`:''}<dl>${ingFor(slot).map(i=>`<dt><i style="background:${i.c}"></i>${esc(i.t)}</dt><dd>${esc(FEELD[i.k])}</dd>`).join('')}</dl>`;el.hidden=false;guide();}
 /* 最初の一杯だけの案内 */
 let thinkKey=null;
 function think(){const el=$('think'),o=S.queue&&S.queue[S.idx],on=!!(o&&o.think&&S.active&&!saying);$('order').classList.toggle('hasthink',on);if(!on){el.hidden=true;thinkKey=null;return;}
@@ -995,13 +1027,13 @@ function labCard(){const o=S.queue[S.idx],out=LB.out;if(out!=='hazy')albumAdd(o.
  const rows=['sky','season','land'].map(s=>{const ok=labZone(s)===o[s],ex=Math.abs(LB.v[s]-o.goal[s])<=.08;return `<div class="rd ${ok?'ok':'ng'}"><span class="rl">${LAB_L[s]}</span><div><p class="rf1"><span class="mk">${ex?'◎':ok?'○':'×'}</span>本当は ${labTxt(s,o.goal[s])}</p><p class="ry">あなたは ${labTxt(s,LB.v[s])}</p><p class="rq">「${esc(o.clue[s])}」</p></div></div>`;}).join('');
  $('resultCard').innerHTML=`<h2>${head}</h2>${out!=='hazy'?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>`:'<p class="lead" style="margin:4px 0;font-size:15px">お話のどこに、手がかりがあったか</p>'}${out==='exact'&&o.exact?`<p class="reply" style="font-size:15px">「${esc(o.exact)}」</p>`:''}<div class="reads">${rows}</div><p class="memo" style="text-align:center">${out==='exact'?'言葉の細かいところまで、読み切りました。':out==='ok'?'◎は、言葉の細かなニュアンスまで合った段です。全部◎で、ぴったりの一杯になります。':'もう一度、お話を読み直して作れます。'}</p><div class="cardacts"><button class="btn pri" id="labAgain">もう一度</button><a class="btn" href="./index.html" style="display:inline-flex;align-items:center;text-decoration:none">現行版へ</a></div>`;
  $('result').hidden=false;$('labAgain').onclick=()=>{if($('result').hidden)return;$('result').hidden=true;stopTheme();silT=0;clearGlass();setTimeout(showCustomer,800);};}
-function drawRows(){if(LAB_MODE){labRows();return;}const showE=S.night<=1,slots=['sky','season','land'],fins=FIN.filter(f=>S.unlocked.includes(f.k));const items=x=>x==='fin'?fins:ING[x];if(fins.length)slots.push('fin');$('rows').innerHTML=slots.map(slot=>`<div class="row">${slot==="fin"?`<div class="lab">${LAB[slot]}</div>`:`<button class="lab dk" data-dict="${slot}" aria-label="${LAB[slot]}の気持ちの説明">${LAB[slot]}<i>?</i></button>`}<div class="chips">${items(slot).map(it=>`<button class="chip${sel[slot]===it.k?' on':''}" style="--c:${it.c}" data-s="${slot}" data-k="${it.k}" aria-pressed="${sel[slot]===it.k}"><i></i><b>${esc(it.n)}</b><span>${esc(slot==='fin'?'→'+it.e:(ARCHIVE_MODE&&S.known.includes(it.k)?SHORT[it.k]+'・':'')+it.t)}</span></button>`).join('')}</div></div>`).join('');
- $('serveBtn').disabled=!(sel.sky&&sel.season&&sel.land);document.querySelectorAll('.lab.dk').forEach(b=>b.classList.toggle('on',b.dataset.dict===dictOpen));guide();}
+function drawRows(){if(LAB_MODE){labRows();return;}const showE=S.night<=1,slots=['sky','season','land'],fins=MW?newFirst(FIN):FIN.filter(f=>!f.extra&&S.unlocked.includes(f.k));const items=x=>x==='fin'?fins:ingFor(x);if(fins.length)slots.push('fin');$('rows').innerHTML=slots.map(slot=>`<div class="row">${slot==="fin"?`<div class="lab">${LAB[slot]}</div>`:`<button class="lab dk" data-dict="${slot}" aria-label="${LAB[slot]}の気持ちの説明">${LAB[slot]}<i>?</i></button>`}<div class="chips">${items(slot).map(it=>`<button class="chip${sel[slot]===it.k?' on':''}${MW&&it.extra?' nw':''}" style="--c:${it.c}" data-s="${slot}" data-k="${it.k}" aria-pressed="${sel[slot]===it.k}"><i></i><b>${esc(it.n)}</b><span>${esc(slot==='fin'?'→'+it.e:(ARCHIVE_MODE&&S.known.includes(it.k)?SHORT[it.k]+'・':'')+it.t)}</span></button>`).join('')}</div></div>`).join('');
+ $('serveBtn').disabled=MW?!sel.sky:!(sel.sky&&sel.season&&sel.land);$('rows').classList.toggle('mw',MW);document.querySelectorAll('.lab.dk').forEach(b=>b.classList.toggle('on',b.dataset.dict===dictOpen));guide();}
 $('rows').addEventListener('click',e=>{const d=e.target.closest('.lab.dk');if(d){showDict(d.dataset.dict);return;}const b=e.target.closest('.chip');if(!b||T<busyUntil||!S.active)return;const s=b.dataset.s,k=b.dataset.k;if(s==='fin'&&sel.fin===k){sel.fin=null;D.fin=null;drawRows();return;}if(sel[s]===k)return;sel[s]=k;if(dictOpen)showDict(dictOpen);drawRows();if(!$('order').classList.contains('folded')){finishSay();setFold(true);}act(s,k);});
 function recomputeFill(){fillTarget=(sel.sky?.6:0)+(sel.season?.3:0);pourOrder=pourOrder.filter(x=>sel[x]);
  const cs=pourOrder.map(x=>col(ING[x].find(i=>i.k===sel[x]).c));if(!cs.length){tintT.set(1,1,1);tintBT.set(1,1,1);}else{tintT.copy(cs[0]);tintBT.copy(cs[cs.length-1]);}labTint();}
 /* ---------- 材料ごとの音（ぽとん＋にじみ出る音） ---------- */
-const PENT={dusk:[62,64,66,69,71],day:[60,62,64,67,69],night:[57,60,62,64,67]};
+const PENT={melon:[60,62,64,67,69],dusk:[62,64,66,69,71],day:[60,62,64,67,69],night:[57,60,62,64,67]};
 let sfxStep=0;
 function sfxNote(){const sc=PENT[(MOOD.o&&MOOD.o.sky)||'dusk']||PENT.dusk,i=sfxStep;sfxStep=(sfxStep+2)%10;return sc[i%5]+12*Math.floor(i/5)+12;}
 function sfxBus(a,vol){const g=a.createGain();g.gain.value=vol;g.connect(a.destination);const s=a.createGain();s.gain.value=.35;g.connect(s).connect(reverb(a));return g;}
@@ -1021,7 +1053,7 @@ const RN=Math.random,SFX={
  torii:(a,o,t,f)=>{xo(a,o,t,f/2,'sine',.05,.005,1.5);for(let i=0;i<14;i++){const tt=t+.05+(i<10?i*.06:.6+(i-10)*.15)+RN()*.03,fp=3800+RN()*900,v=i<10?.03:.015;xo(a,o,tt,fp,'sine',v,.001,.25);xo(a,o,tt,fp*1.52,'sine',v*.4,.001,.15);}},
  rail:(a,o,t,f)=>{const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;lp.connect(o);for(let i=0;i<4;i++)xb(a,lp,t+.1+i*.38,i%2?f*1.19:f,.05*(1-i*.15),.6,[[1,1],[2.4,.4],[3.9,.2]]);}
 };
-const SFXG={day:2.6,dusk:1.6,night:1.1,spring:2.6,summer:3.6,autumn:2.2,winter:2.6,pole:2.3,torii:3,rail:2.8};
+const SFXG={melon:2.6,rainy:2.2,mint:2.3,orange:2.3,day:2.6,dusk:1.6,night:1.1,spring:2.6,summer:3.6,autumn:2.2,winter:2.6,pole:2.3,torii:3,rail:2.8};
 function sDrop(a,out,t,f){xo(a,out,t,f*.55,'sine',.22,.002,.12,f*1.15,.07);xo(a,out,t+.02,f,'sine',.07,.005,.9);xn(a,out,t,'bandpass',2500,1800,2,.05,.002,.05);}
 function sfx(slot,k){const a=ac();if(!a||muted)return;const t=a.currentTime+.01,out=sfxBus(a,.9),f=MIDF(sfxNote());sDrop(a,out,t,slot==='land'?f/2:f);const fn=SFX[k];if(fn)fn(a,sfxBus(a,.9*(SFXG[k]||2)),t+.06,f);}
 function act(slot,k){busyUntil=T+.55;readyAt=T+1.6;
@@ -1032,7 +1064,7 @@ function act(slot,k){busyUntil=T+.55;readyAt=T+1.6;
 function dropGarnish(k){if(garn){garn.die=true;dying.push(garn);}const m=makeGarnish(k);scene.add(m);garn={m,y:2.9,vy:0,st:'fall',k,a:Math.random()*6};m.position.set(.3,2.9,.12);}
 function clearGlass(){if(LAB_MODE){LB.zn={};LB.v={sky:null,season:null,land:null};LB.hit=false;LB.k=0;LB.clar=0;LB.won=false;LB.exact=false;}sel.sky=sel.season=sel.land=sel.fin=null;D.fin=null;recomputeFill();if(garn){garn.die=true;dying.push(garn);garn=null;}drawRows();setTimeout(()=>{D.sky=D.season=D.land=null;},900);}
 $('resetBtn').onclick=()=>{if(!S.active)return;clearGlass();busyUntil=T+.9;};
-$('hintBtn').onclick=()=>{if(S.active){setFold(false);say(S.queue[S.idx].text);}};
+$('hintBtn').onclick=()=>{if(S.active&&!MW){setFold(false);say(S.queue[S.idx].text);}};
 /* 聞く時間はカードを開き、作り始めたら畳む。タップで開閉して読み返せる */
 let saying=false;
 function setFold(f){$('order').classList.toggle('folded',f);if(typeof think==='function'&&typeof saying!=='undefined')think();$('fold').setAttribute('aria-expanded',String(!f));$('fold').setAttribute('aria-label',f?'お話を開く':'お話を畳む');}
@@ -1074,7 +1106,7 @@ function reply(o,m){const miss=['sky','season','land'].filter(k=>!m[k]);if(o.sce
  const t=miss.length===1?`近い……。でも、あの日はもう少し${FEELP[o[miss[0]]]}気がします。`:miss.length===2?'きれいですね。……でも、あの日の気持ちとは、少しちがうみたい。':'知らない景色……。でも、これはこれで、ほっとします。';
  return o.reg?t+'また、話しに来てもいいですか。':t;}
 /* 結果カードの読み解き：段ごとに、あの日の気持ちと、お話の中の手がかり */
-$('serveBtn').onclick=()=>{if(LAB_MODE){labServe();return;}if(!(sel.sky&&sel.season&&sel.land)||!S.active)return;S.active=false;if(dictOpen)showDict(dictOpen);guide();$('serveBtn').disabled=true;setTimeout(startRecall,Math.max(0,readyAt-T)*1000+150);};
+$('serveBtn').onclick=()=>{if(LAB_MODE){labServe();return;}if(MW){mwServe();return;}if(!(sel.sky&&sel.season&&sel.land)||!S.active)return;S.active=false;if(dictOpen)showDict(dictOpen);guide();$('serveBtn').disabled=true;setTimeout(startRecall,Math.max(0,readyAt-T)*1000+150);};
 const FINALE={minato:{pos:'63% 50%',cap:'一年後の、雨上がり。'},shino:{pos:'36% 50%',cap:'はじめて会った夜の、浴衣の後ろ姿。'},yui:{pos:'60% 50%',cap:'おかえり、と手を振る母。'}};
 const FEELW=k=>[...ING.sky,...ING.season,...ING.land].find(i=>i.k===k);
 function readsHTML(o,m){return `<div class="reads">${['sky','season','land'].map((x,i)=>{const a=FEELW(o[x]),y=FEELW(sel[x]);if(o.scenes&&!m[x])return `<div class="rd ng"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">×</span>「${esc(y.t)}」では、なかったようです</p><p class="ry">${esc(y.n)}を選びました</p></div></div>`;return `<div class="rd ${m[x]?'ok':'ng'}"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">${m[x]?'○':'×'}</span>${o.scenes?'胸の内は':'あの日は'}「<b>${esc(a.t)}</b>」</p>${o.clue?`<p class="rq">「${esc(o.clue[i])}」</p>`:''}${m[x]?'':`<p class="ry">選んだのは ${esc(y.n)}（${esc(y.t)}）</p>`}</div></div>`;}).join('')}</div>`;}
@@ -1122,9 +1154,9 @@ function showReaction(o,n,img,line,then){const el=$('react'),fa=el.querySelector
 function playTalk(lines,who){const box=$('talk');let i=0;const step=()=>{if(i>=lines.length)return;const isM=i%2===0,p=document.createElement('p'),sm=document.createElement('small'),sp=document.createElement('span');p.className=isM?'m':'';sm.textContent=isM?'マスター':who;p.append(sm,sp);box.append(p);const t=lines[i++];let j=0;const tm=setInterval(()=>{j++;sp.textContent='「'+t.slice(0,j)+(j>=t.length?'」':'');if(j>=t.length){clearInterval(tm);setTimeout(step,500);}},38);};step();}
 function next(){if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.idx++;if(S.idx>=S.queue.length)setTimeout(summary,700);else setTimeout(showCustomer,800);}
 function summary(){const tot=S.results.reduce((a,r)=>a+r.n,0),nw=S.results.filter(r=>r.isNew).length;
- const okN=S.results.filter(r=>r.n===3).length;$('resultCard').innerHTML=!ARCHIVE_MODE?`<h2>今夜は、ここまで</h2><p class="lead" style="margin:4px 0 2px">${okN===S.results.length?`${S.results.length}人とも、忘れていた景色を思い出して帰っていきました。`:okN?`${S.results.length}人のうち${okN}人が、忘れていた景色を思い出しました。`:'今夜は、まだ誰も思い出せませんでした。'}</p><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="nightBtn">もう一度、最初から</button></div>`:`<h2>${S.night}夜目、閉店です</h2><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><p>新しく図鑑に載った一杯：${nw}</p><div class="cardacts"><button class="btn" id="sumBook">図鑑を見る</button><button class="btn pri" id="nightBtn">次の夜へ</button></div>`;
- $('result').hidden=false;if($('sumBook'))$('sumBook').onclick=openBook;$('nightBtn').onclick=()=>{if($('result').hidden)return;$('result').hidden=true;S.night++;saveSV();startNight();};}
-function openBook(){const keys=[];ING.sky.forEach(a=>ING.season.forEach(b=>ING.land.forEach(c=>keys.push([a.k,b.k,c.k]))));const got=keys.filter(k=>BOOK[k.join('-')]).length;
+ const okN=S.results.filter(r=>r.n===3).length;$('resultCard').innerHTML=!ARCHIVE_MODE?`<h2>今夜は、ここまで</h2><p class="lead" style="margin:4px 0 2px">${okN===S.results.length?`${S.results.length}人とも、忘れていた景色を思い出して帰っていきました。`:okN?`${S.results.length}人のうち${okN}人が、忘れていた景色を思い出しました。`:'今夜は、まだ誰も思い出せませんでした。'}</p><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><div class="cardacts">${ALBUM.length?'<button class="btn" id="sumMw">賄いをつくる</button>':''}<button class="btn pri" id="nightBtn">もう一度、最初から</button></div>`:`<h2>${S.night}夜目、閉店です</h2><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><p>新しく図鑑に載った一杯：${nw}</p><div class="cardacts"><button class="btn" id="sumBook">図鑑を見る</button><button class="btn pri" id="nightBtn">次の夜へ</button></div>`;
+ $('result').hidden=false;if($('sumBook'))$('sumBook').onclick=openBook;if($('sumMw'))$('sumMw').onclick=()=>{$('result').hidden=true;startMawai();};$('nightBtn').onclick=()=>{if($('result').hidden)return;$('result').hidden=true;S.night++;saveSV();startNight();};}
+function openBook(){const keys=[];ingFor('sky').forEach(a=>ingFor('season').forEach(b=>ingFor('land').forEach(c=>keys.push([a.k,b.k,c.k]))));const got=keys.filter(k=>BOOK[k.join('-')]).length;
  $('bookCard').innerHTML=`<h2>図鑑</h2><p style="color:var(--mute);margin:0">見つけた一杯 ${got} / ${keys.length}</p><div class="grid">${keys.map(k=>{const b=BOOK[k.join('-')];return b?`<div class="cell"><img src="${b.img}" alt=""><span>${esc(b.name)}</span></div>`:'<div class="cell">？</div>';}).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
  $('book').hidden=false;$('bookClose').onclick=()=>closeModal('book');}
 function closeModal(id){$(id).hidden=true;}
@@ -1136,6 +1168,36 @@ function openAlbum(){const n=MAIN_STORIES.filter(o=>ALBUM.includes(o.key)).lengt
 $('bookBtn').onclick=ARCHIVE_MODE?openBook:openAlbum;if(!ARCHIVE_MODE)$('bookBtn').textContent='アルバム';
 $('book').addEventListener('click',e=>{if(e.target.id==='book')closeModal('book');});
 setTimeout(()=>{if(!ART)prePaint();},700);
+const MW_TEXT='今日もおつかれさま。ここからは、閉店後の自分のための一杯。好きな材料で、好きな景色をどうぞ。';
+const mwName=()=>{const a=[];if(sel.season)a.push(SEAW[sel.season]);if(sel.land)a.push(LANDW[sel.land]);return (a.length?a.join('と')+'の':'')+SKYW[sel.sky]+(sel.fin?'、'+FINW[sel.fin]:'');};
+function startMawai(){MW=true;probeArt();stopTheme();clearGlass();silT=0;S.queue=[{who:'閉店後の賄い',text:MW_TEXT,mw:1}];S.idx=0;S.results=[];
+ $('hintBtn').hidden=true;document.querySelector('.acts').classList.add('mw');$('serveBtn').textContent='できあがり';$('ava').style.backgroundImage='none';$('ava').classList.add('mwava');
+ sfxStep=0;setFold(false);$('tip').hidden=true;$('order').classList.add('out');
+ setTimeout(()=>{$('who').textContent='閉店後の賄い';$('night').textContent='';$('order').classList.remove('out');moodStart({sky:'night'});say(MW_TEXT);S.active=true;drawRows();},400);drawRows();}
+function mwShot(name){stream.material.opacity=0;ring.material.opacity=0;renderAll();const el=renderer.domElement,bw=el.width,bh=el.height;
+ const a=new THREE.Vector3(0,2.02,0).project(camera),b=new THREE.Vector3(0,-.02,0).project(camera);
+ vRight.setFromMatrixColumn(camera.matrixWorld,0);const e=new THREE.Vector3(0,1.9,0).addScaledVector(vRight,1).project(camera),f=new THREE.Vector3(0,1.9,0).addScaledVector(vRight,-1).project(camera);
+ const y0=(1-(a.y*.5+.5))*bh,y1=(1-(b.y*.5+.5))*bh,cx=(a.x*.5+.5)*bw,ww=Math.max((y1-y0)*.85,Math.abs(e.x-f.x)*.5*bw*1.04),hh=ww*1.25,ty=(y0+y1)/2-hh/2;
+ const OW=720,OH=900,CAP=170,c=document.createElement('canvas');c.width=OW;c.height=OH+CAP;const g=c.getContext('2d');g.fillStyle='#05070f';g.fillRect(0,0,OW,OH+CAP);g.drawImage(el,cx-ww/2,ty,ww,hh,0,0,OW,OH);
+ const gr=g.createLinearGradient(0,OH-120,0,OH);gr.addColorStop(0,'rgba(5,7,15,0)');gr.addColorStop(1,'rgba(5,7,15,1)');g.fillStyle=gr;g.fillRect(0,OH-120,OW,120);
+ g.textAlign='center';g.fillStyle='#eef1f7';let fs=40;g.font=`700 ${fs}px "Shippori Mincho",serif`;while(g.measureText(name).width>OW-60&&fs>22){fs-=2;g.font=`700 ${fs}px "Shippori Mincho",serif`;}g.fillText(name,OW/2,OH+58);
+ g.fillStyle='#aab4ca';g.font='500 24px "Zen Kaku Gothic New",sans-serif';g.fillText('記憶のバー ・ 閉店後の賄い',OW/2,OH+118);
+ return c;}
+function mwSave(c,name){c.toBlob(bl=>{if(!bl)return;const fn='kioku-bar_mawai.png',file=new File([bl],fn,{type:'image/png'});
+ const dl=()=>{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);};
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'記憶のバー',text:name}).catch(err=>{if(err&&err.name!=='AbortError')dl();});return;}}catch(e){}dl();},'image/png');}
+function mwServe(){if(!sel.sky||!S.active)return;S.active=false;if(dictOpen)showDict(dictOpen);$('serveBtn').disabled=true;
+ setTimeout(()=>{moodStop(1.2);playTheme(sel.sky,sel.season,sel.fin,3);sClink();setGaze(true);
+  setTimeout(()=>{const name=mwName(),c=mwShot(name),url=c.toDataURL('image/jpeg',.9);setGaze(false);
+   $('resultCard').innerHTML=`<h2>${esc(name)}</h2><img class="mwimg" src="${url}" alt="${esc(name)}"><p class="lead" style="margin:10px 0 0">自分のための一杯が、できました。</p><div class="cardacts"><button class="btn" id="mwSaveBtn">画像を保存</button><button class="btn" id="mwExitBtn">店を出る</button><button class="btn pri" id="mwAgainBtn">もう一杯つくる</button></div>`;
+   $('result').hidden=false;
+   $('mwSaveBtn').onclick=()=>mwSave(c,name);
+   $('mwAgainBtn').onclick=()=>{$('result').hidden=true;stopTheme();clearGlass();setTimeout(()=>{S.active=true;moodStart({sky:'night'});drawRows();},900);};
+   $('mwExitBtn').onclick=()=>{$('result').hidden=true;stopTheme();moodStop(.8);MW=false;clearGlass();S.active=false;$('hintBtn').hidden=false;document.querySelector('.acts').classList.remove('mw');$('serveBtn').textContent='提供する';$('ava').classList.remove('mwava');$('intro').hidden=false;mwEntry();};
+  },3600);},Math.max(0,readyAt-T)*1000+150);}
+function mwEntry(){$('mawaiBtn').hidden=ARCHIVE_MODE||LAB_MODE||!(ALBUM.length||new URLSearchParams(location.search).has('mawai'));}
+mwEntry();
+$('mawaiBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}ac();$('intro').hidden=true;startMawai();for(const tm in ARTSET){const A=ARTSET[tm];for(const f of['01_sky.webp',A.road]){const im=new Image();im.src='art/'+A.dir+f;}}};
 $('openBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}ac();$('intro').hidden=true;startNight();for(const tm in ARTSET){const A=ARTSET[tm];for(const f of['01_sky.webp',A.road]){const im=new Image();im.src='art/'+A.dir+f;}}};
 $('openBtn').disabled=false;$('openBtn').textContent=S.night>1?`${S.night}夜目を開店する`:'開店する';
 if(LAB_MODE){document.querySelector('#intro .lead.main-version').textContent='実験版：聞いて、手で合わせる';document.querySelector('#intro .note.main-version').innerHTML='話から<b>今の気持ち</b>を読み取って、3本の<b>つまみ</b>で一杯を作ってください。<b>出せるのは一度きり</b>。気持ちが合うと、忘れていた記憶がよみがえります。言葉の細かなニュアンスまで配合で合わせると、<b>ぴったりの一杯</b>になります。';}
@@ -1194,6 +1256,10 @@ function update(dt){
  {const fp=FW.geometry.attributes.position.array,fc=FW.geometry.attributes.color.array;fc.fill(0);for(const b of bursts){b.t+=dt;const f=Math.max(0,1-b.t/1.8);for(let j=0;j<80;j++){const i=(b.i0+j)%FWN,a=j/80*Math.PI*2,r=(.13+(j%5)*.012)*(1-Math.exp(-b.t*3));fp[i*3]=b.x+Math.cos(a)*r;fp[i*3+1]=b.y+Math.sin(a)*r-b.t*b.t*.03;fc[i*3]=b.c.r*f;fc[i*3+1]=b.c.g*f;fc[i*3+2]=b.c.b*f;}}FW.geometry.attributes.position.needsUpdate=true;FW.geometry.attributes.color.needsUpdate=true;}
  if(fin==='star'&&T>starNext){starNext=T+2+Math.random()*2;starT=0;STAR.position.set(.2+Math.random()*.5,.42,0);}
  starT+=dt;STAR.material.opacity=starT<.9?Math.sin(starT/.9*Math.PI):0;if(starT<.9){STAR.position.x-=.55*dt;STAR.position.y-=.26*dt;}
+ {const bo=D.sky==='melon'?.6:0;BUB.material.opacity=lerp(BUB.material.opacity,bo,k*2);if(BUB.material.opacity>.01){const a=BUB.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]+=(.05+(i%7)*.012)*dt;a[i]+=Math.sin(T*2+i)*.01*dt;if(a[i+1]>.56){a[i+1]-=1.12;a[i]=(Math.random()-.5)*AS;}}BUB.geometry.attributes.position.needsUpdate=true;}}
+ {GOLD.material.opacity=lerp(GOLD.material.opacity,fin==='gold'?.95:0,k*2);if(GOLD.material.opacity>.01){const a=GOLD.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=(.035+(i%5)*.006)*dt;a[i]+=Math.sin(T*.9+i*1.7)*.025*dt;if(a[i+1]<-.56){a[i+1]+=1.12;a[i]=(Math.random()-.5)*AS;}}GOLD.geometry.attributes.position.needsUpdate=true;GOLD.material.size=(22+Math.sin(T*3)*4)/PR;}}
+ SMOKE.forEach((m,i)=>{m.material.opacity=lerp(m.material.opacity,fin==='smoke'?(i?.8:.95):0,k*(i?1.4:2));m.material.map.offset.x+=dt*(i?.012:-.008);m.position.y=-.06+Math.sin(T*.3+i)*.01;});
+ {if(fin==='pea')peaT+=dt;else peaT=0;const e=clamp(peaT/5,0,1),es=e*e*(3-2*e);PEA.material.color.copy(PEA_A).lerp(PEA_B,es);PEA.material.opacity=lerp(PEA.material.opacity,fin==='pea'?.26+es*.16:0,k*2);}
  // 外の舞うもの
  const ps=PSTYLE[D.season||'none'],om=PO.material;if(om.map!==ps.tex){om.map=ps.tex;om.needsUpdate=true;}om.color.lerp(col(ps.c),k);om.size=lerp(om.size,ps.s,k);om.opacity=lerp(om.opacity,ps.o,k);
  const oa=PO.geometry.attributes.position.array;for(let i=0;i<oa.length;i+=3){oa[i+1]-=ps.v*dt;oa[i]+=Math.sin(T*.7+i*.37)*ps.sw*dt;if(oa[i+1]<-.1)oa[i+1]+=4;if(oa[i+1]>4)oa[i+1]-=4;}PO.geometry.attributes.position.needsUpdate=true;
