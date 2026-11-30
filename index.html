@@ -198,8 +198,8 @@ html:not([data-version="archive"]) #artBtn{display:none}
 #resultCard .cardacts,#bookCard .cardacts{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:16px 20px 22px;background:linear-gradient(rgba(13,19,40,0),rgba(13,19,40,.97) 34%);z-index:1}
 @media (max-height:820px){.rhead .thumb,.rhead .face{width:112px}}
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px}
-.strip figure{margin:0;flex:none;width:96px;scroll-snap-align:start}
-.strip img{width:96px;aspect-ratio:4/5;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--line)}
+.strip figure{margin:0;flex:1 1 0;min-width:50px;max-width:96px;scroll-snap-align:start}
+.strip img{width:100%;aspect-ratio:4/5;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--line)}
 .strip figcaption{font-size:13px;color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
 .cell{border-radius:10px;border:1px solid var(--line);aspect-ratio:4/5;overflow:hidden;position:relative;background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--mute);font:700 20px/1 "Shippori Mincho",serif}
