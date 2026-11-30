@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>記憶のバー</title>
-<meta name="description" content="お客さんの話から今の気持ちを読み取り、一杯をつくる。グラスの中に、忘れていた記憶がよみがえる全3話のゲーム。">
+<meta name="description" content="お客さんの話から今の気持ちを読み取り、一杯をつくる。グラスの中に、忘れていた記憶がよみがえる全4話のゲーム。">
 <meta name="theme-color" content="#0b1024">
 <meta property="og:type" content="website">
 <meta property="og:title" content="記憶のバー">
-<meta property="og:description" content="お客さんの話から今の気持ちを読み取り、一杯をつくる。グラスの中に、忘れていた記憶がよみがえる全3話のゲーム。">
+<meta property="og:description" content="お客さんの話から今の気持ちを読み取り、一杯をつくる。グラスの中に、忘れていた記憶がよみがえる全4話のゲーム。">
 <meta property="og:url" content="https://jirisuke0121.github.io/kioku-bar/">
 <meta property="og:image" content="https://jirisuke0121.github.io/kioku-bar/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -197,9 +197,9 @@ html:not([data-version="archive"]) #artBtn{display:none}
 .cardacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 #resultCard .cardacts,#bookCard .cardacts{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:16px 20px 22px;background:linear-gradient(rgba(13,19,40,0),rgba(13,19,40,.97) 34%);z-index:1}
 @media (max-height:820px){.rhead .thumb,.rhead .face{width:112px}}
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px}
-.strip figure{margin:0;flex:none;width:96px;scroll-snap-align:start}
-.strip img{width:96px;aspect-ratio:4/5;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--line)}
+.strip{display:flex;justify-content:center;gap:8px;padding:4px 0 8px}
+.strip figure{margin:0;flex:1 1 0;min-width:0;max-width:96px}
+.strip img{width:100%;aspect-ratio:4/5;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--line)}
 .strip figcaption{font-size:13px;color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
 .cell{border-radius:10px;border:1px solid var(--line);aspect-ratio:4/5;overflow:hidden;position:relative;background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--mute);font:700 20px/1 "Shippori Mincho",serif}
@@ -383,7 +383,31 @@ const MAIN_STORIES=[
    {f:2,at:[.5,.5,1.6],t:'俺は何も言えなくて。あいつも、何も聞かなかった。ただ隣を、同じ速さで歩いてた。'},
    {f:1,at:[.36,.25,1.6],hush:1,t:'……そうか。あいつ、あの晩、ひとことも励まさなかったんだ。それが、いちばん効いたんだった。'},
    {f:0,at:[.62,.32,1.1],glow:1,t:'言葉なんか、探さなくてよかったんだな。……今夜は俺が、遠回りに付き合う番だ。'}],
-  after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']}
+  after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']},
+ {who:'八百屋の息子',key:'yaoya',face:'yaoya',gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
+  text:'親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。……先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
+  think:{sky:'のどをつぶした、と苦笑いしている。晴れた色でも、沈みきった色でもなさそうだ。',season:'来年までに、と急いでいる。胸の内は、静かではないらしい。',land:'親父さんが店先を降りる。この人は今、どんな場所に立っているのか。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
+  clue:['三日で、のどをつぶしました','来年までに、なんとかしなきゃと思って','親父が、来年で店先を降りる'],
+  miss:{sky:'うまいです。……でも、思い出しかけたものは、笑えるような、苦いような色をしていた気がして。',season:'……何か浮かびかけたのに。もっと、胸がせわしなく鳴っていた気がするんです。',land:'近いんですが……どっちへ行くか、決めなきゃいけない場所だった気がして。'},
+  missAll:'うまいです。……でも、何も浮かんできませんでした。もう少しだけ、聞いてもらえますか。',
+  scenes:[
+   {f:1,at:[.5,.5,1],t:'……あれ。うちの店だ。'},
+   {f:1,at:[.24,.52,1.5],t:'小学生の頃です。箱のトマトを一つずつ見比べて、どれが甘いか確かめてた。'},
+   {f:0,at:[.26,.47,2.3],t:'おしりに星みたいな筋が出てるのが甘いって気づいて、夢中になって。'},
+   {f:1,at:[.12,.44,1.9],t:'見つけたら、誰かに言いたくてね。でも声は出せないから、段ボールに書いたんです。「ほしのあるトマトが、あまいです」って。'},
+   {f:1,at:[.45,.38,1.8],t:'おばさんが足を止めて、トマトをひっくり返して、星を探して。「ほんとだ」って笑って、三つ買っていった。'},
+   {f:0,at:[.38,.46,1.4],t:'……次の日も来たんです。「昨日の、甘かったよ。今日はどれがいいの」って。聞かれたのが、うれしくてね。'},
+   {f:2,at:[.7,.3,2],hush:1,t:'……急いでたんだな。来年までに、親父にならなきゃって。'},
+   {f:1,at:[.5,.42,1.05],glow:1,t:'あの頃は、親父みたいになろうなんて考えてなかった。ただ、見つけたことを誰かに教えたかっただけで。'}],
+  after:[
+   {m:1,t:'お父さんには、何と答えますか。'},
+   {f:1,t:'親父のやり方をそのまま継ぐんじゃなくて、僕なりのやり方でやらせてくれって、掛け合ってみます。'},
+   {f:1,t:'まずは明日の朝、入ってきた野菜を全部見させてもらう。いちばんうまいのを見つけて、札にします。'},
+   {m:1,t:'呼び込みは。'},
+   {f:2,t:'まだ苦手ですよ。でも、親父は声で呼ぶ。僕は、「今日はどれがいい」って聞いてもらえる八百屋になら、なれるかもしれない。'},
+   {f:0,t:'……蕪はね、葉っぱのほうがうまいんですよ。誰も知らないでしょう。'},
+   {f:1,t:'朝の店先には、明日も立ちます。途中だと思えば、立てますから。'},
+   {f:0,t:'……親父がうんと言うかは、分かりませんけどね。明日の朝が、ちょっと楽しみになってきました。'}]}
 ];
 /* ---------- 実験版（URLに ?lab）：言葉を聞き返し、つまみを手で合わせる ---------- */
 const LAB_STORY={who:'通勤中の会社員',key:'kaisha',gift:MAIN_STORIES[0].gift,sky:'day',season:'winter',land:'rail',lab:1,
@@ -1038,7 +1062,7 @@ const saveBook=()=>{if(!ARCHIVE_MODE)return;try{localStorage.setItem('kioku-bar-
 let sayTimer=null,sayText='';
 function say(t){sayText=t;clearInterval(sayTimer);saying=true;think();if(LAB_MODE)labGuide();const el=$('memory');el.textContent='';let i=0;sayTimer=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(sayTimer);saying=false;think();labMark();guide();}},42);}
 function finishSay(){clearInterval(sayTimer);const was=saying;saying=false;if(was||!LAB_MODE)$('memory').textContent=sayText;think();if(was){labMark();guide();}}
-function startNight(){if(LAB_MODE){S.night=1;S.queue=[{...LAB_STORY}];S.idx=0;S.results=[];S.queue.forEach(o=>{const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}if(!ARCHIVE_MODE){S.night=1;S.queue=MAIN_STORIES.map(o=>({...o}));S.idx=0;S.results=[];S.queue.forEach(o=>{const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
+function startNight(){if(LAB_MODE){S.night=1;S.queue=[{...LAB_STORY}];S.idx=0;S.results=[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}if(!ARCHIVE_MODE){S.night=1;const only=new URLSearchParams(location.search).get('only'),pick=MAIN_STORIES.filter(o=>o.key===only);S.queue=(pick.length?pick:MAIN_STORIES).map(o=>({...o}));S.idx=0;S.results=[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
 const FACEW={'仕事帰りの女性':'f1','大学生':'m1','通勤中の会社員':'m2','配達員':'m1','高校の先生':'m2','出張帰りの男性':'m2','ひとり客':'f1','終電を逃した青年':'m1','文庫本を持つ女性':'f1','自転車乗り':'m1','着物の女性':'f2','近所のおじさん':'m2','家族連れの父親':'m2','詩を書く人':'f2'};
 const faceUrl=(o,e)=>`art/faces/${o.face||o.reg||FACEW[o.who]||'m2'}_${e}.webp`,FTEX={};
 function setFace(o){const u=faceUrl(o,1);$('ava').style.backgroundImage=`url(${u})`;silT=1;
@@ -1073,7 +1097,7 @@ function doServe(){if(LAB_MODE){const o=S.queue[S.idx],img=snap();if(LB.out==='h
 function sfxPlay(k){const a=ac();if(!a||muted||!SFX[k])return;SFX[k](a,sfxBus(a,.9*(SFXG[k]||2)),a.currentTime+.05,MIDF(72));}
 function hush(){if(!BGM||!AC)return;const g=BGM.out.gain,t=AC.currentTime,v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(v*.12,t+.5);g.linearRampToValueAtTime(v,t+3.2);}
 function showMemory(o,n,img,line,then){const el=$('mem'),im=el.querySelector('.mimg img'),fa=el.querySelector('.mf.a'),fb=el.querySelector('.mf.b'),ln=el.querySelector('.mline'),wh=el.querySelector('.mwho');
- const steps=[...o.scenes.map(s=>({...s,who:o.who})),...(o.after?[{f:0,m:1,who:'マスター',t:o.after[0]},{f:0,who:o.who,t:o.after[1]}]:[])];el.classList.toggle('hazy',o.blur===true);if(o.gift)steps.push({g:1,at:[.5,.42,1.02],who:'この夜の気づき',t:'「'+o.gift+'」'});
+ const steps=[...o.scenes.map(s=>({...s,who:o.who})),...(!o.after?[]:typeof o.after[0]==='string'?[{f:0,m:1,who:'マスター',t:o.after[0]},{f:0,who:o.who,t:o.after[1]}]:o.after.map(a=>a.m?{f:0,m:1,who:'マスター',t:a.t}:{f:0,...a,who:o.who}))];el.classList.toggle('hazy',o.blur===true);if(o.gift)steps.push({g:1,at:[.5,.42,1.02],who:'この夜の気づき',t:'「'+o.gift+'」'});
  let real=!!o.mem;im.src=real?o.mem.src:img;el.classList.remove('glow','fb','master','wait');ln.textContent='';
  const place=at=>{const b=el.querySelector('.mimg').getBoundingClientRect(),iw=im.naturalWidth||1,ih=im.naturalHeight||1,k=Math.max(b.width/iw,b.height/ih)*at[2],w=iw*k,h=ih*k;im.style.width=iw+'px';im.style.height=ih+'px';
   const tx=Math.min(0,Math.max(b.width-w,b.width/2-at[0]*w)),ty=Math.min(0,Math.max(b.height-h,b.height*.36-at[1]*h));im.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;};
@@ -1086,7 +1110,7 @@ function showMemory(o,n,img,line,then){const el=$('mem'),im=el.querySelector('.m
   ln.textContent='';typing=true;let j=0;tm=setInterval(()=>{ln.textContent=s.t.slice(0,++j);if(j>=s.t.length)finishType();},42);};
  fa.src=faceUrl(o,1);cur=1;
  const start=()=>{place([.5,.5,1]);requestAnimationFrame(()=>{el.classList.add('on');setTimeout(go,1300);});};
- if(!real&&o.key){let w=0;const t=setInterval(()=>{if(o.mem||++w>16){clearInterval(t);real=!!o.mem;im.src=real?o.mem.src:img;if(im.complete&&im.naturalWidth)start();else im.onload=()=>{im.onload=null;start();};}},100);}else if(im.complete&&im.naturalWidth)start();else{im.onload=()=>{im.onload=null;start();};}
+ if(!real&&o.key&&!o.noart){let w=0;const t=setInterval(()=>{if(o.mem||++w>16){clearInterval(t);real=!!o.mem;im.src=real?o.mem.src:img;if(im.complete&&im.naturalWidth)start();else im.onload=()=>{im.onload=null;start();};}},100);}else if(im.complete&&im.naturalWidth)start();else{im.onload=()=>{im.onload=null;start();};}
  el.onclick=()=>{if(closed||i<0)return;if(typing){finishType();return;}go();};}
 /* 提供した瞬間：グラスを覗いたお客さんの表情が変わり、あの日の気持ちを語る */
 function showReaction(o,n,img,line,then){const el=$('react'),fa=el.querySelector('.rf.a'),fb=el.querySelector('.rf.b'),ln=el.querySelector('.rline');
@@ -1107,7 +1131,7 @@ function closeModal(id){$(id).hidden=true;}
 let ALBUM=[];try{ALBUM=JSON.parse(localStorage.getItem('kioku-bar-album-v1')||'[]')||[];}catch(e){}if(!Array.isArray(ALBUM))ALBUM=[];
 function albumAdd(k){if(ALBUM.includes(k))return false;ALBUM.push(k);try{localStorage.setItem('kioku-bar-album-v1',JSON.stringify(ALBUM));}catch(e){}return true;}
 function openAlbum(){const n=MAIN_STORIES.filter(o=>ALBUM.includes(o.key)).length;
- $('bookCard').innerHTML=`<h2>思い出のアルバム</h2><p style="color:var(--mute);margin:0">よみがえった記憶 ${n} / ${MAIN_STORIES.length}</p><div class="album">${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?`<figure class="ac"><img src="art/memory/${o.key}.webp" alt="" loading="lazy"><figcaption><small>${esc(o.who)}</small>「${esc(o.gift)}」</figcaption></figure>`:`<figure class="ac lock"><div class="ph">？</div><figcaption><small>${esc(o.who)}</small>まだ、思い出していない</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
+ $('bookCard').innerHTML=`<h2>思い出のアルバム</h2><p style="color:var(--mute);margin:0">よみがえった記憶 ${n} / ${MAIN_STORIES.length}</p><div class="album">${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?`<figure class="ac">${o.noart?'<div class="ph" style="font-size:12px">絵は準備中</div>':`<img src="art/memory/${o.key}.webp" alt="" loading="lazy">`}<figcaption><small>${esc(o.who)}</small>「${esc(o.gift)}」</figcaption></figure>`:`<figure class="ac lock"><div class="ph">？</div><figcaption><small>${esc(o.who)}</small>まだ、思い出していない</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
  $('book').hidden=false;$('bookClose').onclick=()=>closeModal('book');}
 $('bookBtn').onclick=ARCHIVE_MODE?openBook:openAlbum;if(!ARCHIVE_MODE)$('bookBtn').textContent='アルバム';
 $('book').addEventListener('click',e=>{if(e.target.id==='book')closeModal('book');});
