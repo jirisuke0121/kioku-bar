@@ -259,7 +259,7 @@ html:not([data-version="archive"]) #artBtn{display:none}
     <p class="lead archive-version" style="margin-top:0">旧本編アーカイブ</p>
     <p class="lead main-version">いらっしゃいませ。<br>ここは、今の気持ちに合う一杯で<br>忘れていた景色を、思い出してもらう店です。</p>
     <p class="lead archive-version">いらっしゃいませ。<br>ここは、もう一度見たい景色を<br>一杯にしてお出しする店です。</p>
-    <p class="note main-version">お客さんは、言葉にならない気持ちを抱えてやってきます。話から<b>今の胸の内</b>を読み取って、一杯を作ってください。<b>ベース</b>は気持ちの色、<b>香り</b>は胸の内の動き、<b>飾り</b>はどんな日か。ぴったり合うと、忘れていた記憶がよみがえります。</p>
+    <p class="note main-version">お客さんは、言葉にならない気持ちを抱えてやってきます。話から<b>その人の胸の内</b>を読み取って、<b>ベース・香り・飾り</b>を一つずつ選び、一杯を作ってください。棚の言葉は、お客さんによって変わります。ぴったり合うと、忘れていた記憶がよみがえります。</p>
     <p class="note archive-version">お客さんの話から<b>あの日の気持ち</b>を読み取って、一杯を作ってください。<b>ベース</b>はその時の気持ちの色、<b>香り</b>は胸の内の動き、<b>飾り</b>はどんな一日だったか。材料を一滴落とすたびに、グラスの中に景色がにじみ出ます。記憶どおりの一杯を出せると、常連さんの話が次の夜に続きます。グラスはドラッグで少し傾けられます。</p>
     <div class="cardacts"><button class="btn" id="mawaiBtn" hidden>賄いをつくる</button><button class="btn pri" id="openBtn" disabled>準備中…</button></div>
     <a class="version-link archive-version" href="./index.html">現行版へ戻る</a>
@@ -330,8 +330,42 @@ const REGS=[
 ];
 /* ---------- 現行版：今の気持ちに合う一杯で、忘れていた記憶がよみがえる ---------- */
 const ARCHIVE_MODE=document.documentElement.dataset.version==='archive';
-const QS=new URLSearchParams(location.search),SHELF_MODE=!ARCHIVE_MODE&&QS.has('lab');
+const QS=new URLSearchParams(location.search);
+/* 話ごとの棚：材料とグラスの景色は全員共通。材料の下の言葉と問いだけを、その話に合わせて入れ替える
+   t=棚の短い言葉／f=結果や説明での言い方／d=「?」の説明／h=段の問い／q=結果カードの言い出し */
+const YAOYA_SHELF={
+ h:{sky:'ベース：何に縛られているか',season:'香り：本当はどんな人か',land:'飾り：今、どう歩いているか'},
+ q:{sky:'縛っていたのは',season:'この人は',land:'今の歩き方は'},
+ t:{day:'期待',dusk:'同じ道',night:'人並み',spring:'寄り添う',summer:'見つける',autumn:'形にする',winter:'続ける',pole:'引き返す',torii:'立ち止まる',rail:'急ぐ'},
+ f:{day:'期待に応えねば',dusk:'同じ道を行かねば',night:'人並みでいなければ',spring:'寄り添う人',summer:'見つける人',autumn:'形にする人',winter:'続ける人',pole:'引き返そうとしている',torii:'立ち止まっている',rail:'急いでいる'},
+ d:{day:'周りが望む自分でいなければ、と思っている。真昼の日なたには、隠れる影がない',dusk:'親や先輩と同じ形にならなければ、と思っている。夕日が、前を行く人の影を長く伸ばす',night:'世間のふつうから外れまい、と思っている。家々に、同じ灯りが並ぶ夜',
+ spring:'人のそばにいて、話を聞く人。花の下には、人が集まる',summer:'よく見て、違いや良さに気づく人。夏休みの観察日記のように',autumn:'手を動かして、ものを作る人。手をかけたものが実る季節',winter:'こつこつ守り、積み重ねる人。雪の下で、春まで根を張る',
+ pole:'あきらめて、いつもの道へ帰ろうとしている',torii:'動けずにいる。くぐる手前で、足が止まっている',rail:'早く答えを出そうとしている。警報機が鳴りだした踏切'}};
 const MAIN_STORIES=[
+ {who:'八百屋の息子',key:'yaoya',face:'yaoya',road:'shotengai',shelf:YAOYA_SHELF,gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
+  text:'……そこのレモン、いいやつですね。皮が薄くて、張りがある。あ、すみません、つい。……親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
+  think:{sky:'八百屋は声、と言い切った。この人を縛っているのは、誰の姿だろう。',season:'席に着くなり、レモンの皮を見ていた。口より先に、目が動く人らしい。',land:'来年までに、と言って、三日でのどをつぶした。今のこの人は、どんな足取りだろう。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
+  clue:['八百屋は、声でしょうに','そこのレモン、いいやつですね。皮が薄くて、張りがある','来年までに、なんとかしなきゃと思って'],
+  miss:{sky:'うまいです。……でも、何か違う。僕が追いかけてたのは、周りの目というより、誰かの背中だった気がして。',season:'惜しいな……。何か浮かびかけたんですが。僕はもっと、黙ってじっと見てるような子どもだった気がするんです。',land:'近いんですが……。今の僕は、止まっても、戻ってもいなくて。ただ、やたらと急いでる気がするんです。'},
+  missAll:'うまいです。……でも、何も浮かんできませんでした。もう少しだけ、聞いてもらえますか。',
+  scenes:[
+   {f:1,at:[.5,.5,1],t:'……あれ。うちの店だ。夏の夕方で、踏切の音がしてた。'},
+   {f:1,at:[.24,.52,1.5],t:'小学生の頃です。箱のトマトを一つずつ見比べて、どれが甘いか確かめてた。'},
+   {f:0,at:[.26,.47,2.3],t:'おしりに星みたいな筋が出てるのが甘いって気づいて、夢中になって。'},
+   {f:1,at:[.12,.44,1.9],t:'見つけたら、誰かに言いたくてね。でも声は出せないから、段ボールに書いたんです。「ほしのあるトマトが、あまいです」って。'},
+   {f:1,at:[.45,.38,1.8],t:'おばさんが足を止めて、トマトをひっくり返して、星を探して。「ほんとだ」って笑って、三つ買っていった。'},
+   {f:0,at:[.38,.46,1.4],t:'……次の日も来たんです。「昨日の、甘かったよ。今日はどれがいいの」って。聞かれたのが、うれしくてね。'},
+   {f:2,at:[.7,.3,2],hush:1,t:'……急いでたんだな。来年までに、親父にならなきゃって。'},
+   {f:1,at:[.5,.42,1.05],glow:1,t:'あの頃は、親父みたいになろうなんて考えてなかった。ただ、見つけたことを誰かに教えたかっただけで。'}],
+  after:[
+   {m:1,t:'お父さんには、何と答えますか。'},
+   {f:1,t:'親父のやり方をそのまま継ぐんじゃなくて、僕なりのやり方でやらせてくれって、掛け合ってみます。'},
+   {f:1,t:'まずは明日の朝、入ってきた野菜を全部見させてもらう。いちばんうまいのを見つけて、札にします。'},
+   {m:1,t:'呼び込みは。'},
+   {f:2,t:'まだ苦手ですよ。でも、親父は声で呼ぶ。僕は、「今日はどれがいい」って聞いてもらえる八百屋になら、なれるかもしれない。'},
+   {f:0,t:'……蕪はね、葉っぱのほうがうまいんですよ。誰も知らないでしょう。'},
+   {f:1,t:'朝の店先には、明日も立ちます。途中だと思えば、立てますから。'},
+   {f:0,t:'……親父がうんと言うかは、分かりませんけどね。明日の朝が、ちょっと楽しみになってきました。'}]},
  {who:'通勤中の会社員',key:'kaisha',gift:'あたたかい場所は、渡った先にもある。',sky:'day',season:'winter',land:'rail',
   text:'異動の話、受けようと思うんです。そう決めたら、気持ちはすっと軽くなって。……なのに、返事だけができないんです。昼休みにみんなで囲む、あのストーブの前の席が、ちらついて。',
   think:{sky:'決めた、と言う声は明るかった。行くかどうかは、もう迷っていないらしい。',season:'ストーブの席、か。仕事の話じゃない。この人が手放したくないものは、何だろう。',land:'それでも返事ができない。今夜のこの人は、どんな場所に立っているのか。',ready:'前にも、同じような場所に立ったことがあるはずだ。この一杯で、思い出してくれるといい。'},
@@ -370,47 +404,9 @@ const MAIN_STORIES=[
    {f:2,at:[.5,.5,1.6],t:'俺は何も言えなくて。あいつも、何も聞かなかった。ただ隣を、同じ速さで歩いてた。'},
    {f:1,at:[.36,.25,1.6],hush:1,t:'……そうか。あいつ、あの晩、ひとことも励まさなかったんだ。それが、いちばん効いたんだった。'},
    {f:0,at:[.62,.32,1.1],glow:1,t:'言葉なんか、探さなくてよかったんだな。……今夜は俺が、遠回りに付き合う番だ。'}],
-  after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']},
- {who:'八百屋の息子',key:'yaoya',face:'yaoya',road:'shotengai',gift:'いきなり親父にならなくていい。呼ぶ声がなくても、聞きに来てもらえる店はつくれる。',sky:'dusk',season:'summer',land:'rail',
-  text:'親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。……先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
-  think:{sky:'のどをつぶした、と苦笑いしている。晴れた色でも、沈みきった色でもなさそうだ。',season:'来年までに、のところで早口になった。胸の内は、せわしなく鳴っているらしい。',land:'親父さんが店先を降りる。この人は今、どんな場所に立っているのか。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
-  clue:['三日で、のどをつぶしました','来年までに、なんとかしなきゃと思って','親父が、来年で店先を降りる'],
-  miss:{sky:'うまいです。……でも、思い出しかけたものは、笑えるような、苦いような色をしていた気がして。',season:'……何か浮かびかけたのに。もっと、胸がせわしなく鳴っていた気がするんです。',land:'近いんですが……今の僕は、どっちへ行くか決めなきゃいけない所にいる気がして。'},
-  missAll:'うまいです。……でも、何も浮かんできませんでした。もう少しだけ、聞いてもらえますか。',
-  scenes:[
-   {f:1,at:[.5,.5,1],t:'……あれ。うちの店だ。夏の夕方で、踏切の音がしてた。'},
-   {f:1,at:[.24,.52,1.5],t:'小学生の頃です。箱のトマトを一つずつ見比べて、どれが甘いか確かめてた。'},
-   {f:0,at:[.26,.47,2.3],t:'おしりに星みたいな筋が出てるのが甘いって気づいて、夢中になって。'},
-   {f:1,at:[.12,.44,1.9],t:'見つけたら、誰かに言いたくてね。でも声は出せないから、段ボールに書いたんです。「ほしのあるトマトが、あまいです」って。'},
-   {f:1,at:[.45,.38,1.8],t:'おばさんが足を止めて、トマトをひっくり返して、星を探して。「ほんとだ」って笑って、三つ買っていった。'},
-   {f:0,at:[.38,.46,1.4],t:'……次の日も来たんです。「昨日の、甘かったよ。今日はどれがいいの」って。聞かれたのが、うれしくてね。'},
-   {f:2,at:[.7,.3,2],hush:1,t:'……急いでたんだな。来年までに、親父にならなきゃって。'},
-   {f:1,at:[.5,.42,1.05],glow:1,t:'あの頃は、親父みたいになろうなんて考えてなかった。ただ、見つけたことを誰かに教えたかっただけで。'}],
-  after:[
-   {m:1,t:'お父さんには、何と答えますか。'},
-   {f:1,t:'親父のやり方をそのまま継ぐんじゃなくて、僕なりのやり方でやらせてくれって、掛け合ってみます。'},
-   {f:1,t:'まずは明日の朝、入ってきた野菜を全部見させてもらう。いちばんうまいのを見つけて、札にします。'},
-   {m:1,t:'呼び込みは。'},
-   {f:2,t:'まだ苦手ですよ。でも、親父は声で呼ぶ。僕は、「今日はどれがいい」って聞いてもらえる八百屋になら、なれるかもしれない。'},
-   {f:0,t:'……蕪はね、葉っぱのほうがうまいんですよ。誰も知らないでしょう。'},
-   {f:1,t:'朝の店先には、明日も立ちます。途中だと思えば、立てますから。'},
-   {f:0,t:'……親父がうんと言うかは、分かりませんけどね。明日の朝が、ちょっと楽しみになってきました。'}]}
+  after:['お時間は、大丈夫ですか。','おっと、もう行かないと。……あいつの分の勘定、今夜は俺が持つよ。']}
+
 ];
-/* ---------- 実験版（URLに ?lab）：気分ではなく「その人らしさ」を読んで選ぶ棚 ----------
-   材料とグラスの景色はそのままで、材料の下の言葉と問いだけを入れ替える。
-   ベース＝何に縛られているか／香り＝本当はどんな人か／飾り＝今、どう歩いているか */
-const SHELF_T={day:'期待',dusk:'同じ道',night:'人並み',spring:'寄り添う',summer:'見つける',autumn:'形にする',winter:'続ける',pole:'引き返す',torii:'立ち止まる',rail:'急ぐ'};
-const SHELF_F={day:'期待に応えねば',dusk:'同じ道を行かねば',night:'人並みでいなければ',spring:'寄り添う人',summer:'見つける人',autumn:'形にする人',winter:'続ける人',pole:'引き返そうとしている',torii:'立ち止まっている',rail:'急いでいる'};
-const SHELF_D={day:'周りが望む自分でいなければ、と思っている。真昼の日なたには、隠れる影がない',dusk:'親や先輩と同じ形にならなければ、と思っている。夕日が、前を行く人の影を長く伸ばす',night:'世間のふつうから外れまい、と思っている。家々に、同じ灯りが並ぶ夜',
- spring:'人のそばにいて、話を聞く人。花の下には、人が集まる',summer:'よく見て、違いや良さに気づく人。夏休みの観察日記のように',autumn:'手を動かして、ものを作る人。手をかけたものが実る季節',winter:'こつこつ守り、積み重ねる人。雪の下で、春まで根を張る',
- pole:'あきらめて、いつもの道へ帰ろうとしている',torii:'動けずにいる。くぐる手前で、足が止まっている',rail:'早く答えを出そうとしている。警報機が鳴りだした踏切'};
-const SHELF_H={sky:'ベース：何に縛られているか',season:'香り：本当はどんな人か',land:'飾り：今、どう歩いているか'};
-const SHELF_Q={sky:'縛っていたのは',season:'この人は',land:'今の歩き方は'};
-const SHELF_STORY={...MAIN_STORIES.find(o=>o.key==='yaoya'),
- text:'……そこのレモン、いいやつですね。皮が薄くて、張りがある。あ、すみません、つい。……親父が、来年で店先を降りるって言い出しまして。うち、八百屋なんです。常連さんはもう、僕を二代目って呼ぶんですよ。来年までに、なんとかしなきゃと思って。先週、親父の呼び込みを真似してみたんです。三日で、のどをつぶしました。そしたら親父、「声が出ねえなら出ねえなりに、何で店の役に立つか考えてこい」って。八百屋は、声でしょうに。',
- think:{sky:'八百屋は声、と言い切った。この人を縛っているのは、誰の姿だろう。',season:'席に着くなり、レモンの皮を見ていた。口より先に、目が動く人らしい。',land:'来年までに、と言って、三日でのどをつぶした。今のこの人は、どんな足取りだろう。',ready:'声のほかにも、何かあったはずだ。この一杯で、思い出してくれるといい。'},
- clue:['八百屋は、声でしょうに','そこのレモン、いいやつですね。皮が薄くて、張りがある','来年までに、なんとかしなきゃと思って'],
- miss:{sky:'うまいです。……でも、何か違う。僕が追いかけてたのは、周りの目というより、誰かの背中だった気がして。',season:'惜しいな……。何か浮かびかけたんですが。僕はもっと、黙ってじっと見てるような子どもだった気がするんです。',land:'近いんですが……。今の僕は、止まっても、戻ってもいなくて。ただ、やたらと急いでる気がするんです。'}};
 const FIN=[{k:'rain',n:'雨上がりトニック',e:'雨',c:'#9fb6d0'},{k:'fire',n:'花火リキュール',e:'花火',c:'#ff6a8a'},{k:'star',n:'流れ星シュガー',e:'流れ星',c:'#fff1a8'},{k:'pea',n:'バタフライピー',e:'色変わり',c:'#5a74ff',extra:1},{k:'smoke',n:'スモーク',e:'朝もや',c:'#cfd5e0',extra:1},{k:'gold',n:'金箔',e:'光の粒',c:'#ffd36a',extra:1}];
 const FINW={rain:'雨',fire:'花火',star:'流れ星',pea:'色変わり',smoke:'朝もや',gold:'光の粒'};
 const PART={sky:'空の色',season:'季節',land:'あの場所の目印'},PARTS={sky:'ベース',season:'香り',land:'飾り'};
@@ -953,6 +949,7 @@ function moodStop(fade=1){if(!MOOD.out||!AC){MOOD.on=false;return;}clearInterval
 const FEELD={melon:'子どものころに戻ったような、なつかしい気持ち',rainy:'しとしと落ち着いて、自分の内側を見つめる気持ち',mint:'がんばった後に、ひと息つく日',orange:'誰かを待つ、来るのを楽しみにする日',day:'迷いが晴れて、前を向けた気持ち',dusk:'嬉しさや悔しさに、少しの寂しさが混ざった気持ち',night:'静かに、ひとりで噛みしめる気持ち',spring:'ここから何かが始まる予感',summer:'胸がどきどき、わくわくする',autumn:'過ぎていくものを惜しむ気持ち',winter:'誰かや何かの、あたたかさ',pole:'いつもの道、なんでもない日',torii:'年に一度、記念の日、お参り',rail:'どちらへ進むか、別れの場所'};
 const DICTH=ARCHIVE_MODE?{sky:'ベース：その時の気持ちの色',season:'香り：胸の内の動き',land:'飾り：どんな一日だったか'}:{sky:'ベース：今の気持ちの色',season:'香り：胸の内の動き',land:'飾り：今は、どんな日か'};
 let dictOpen=null;
+const curShelf=()=>{const o=S.queue&&S.queue[S.idx];return !MW&&o&&o.shelf||null;};
 /* ---------- 賄い：閉店後、自分のための一杯を好きな材料で ---------- */
 let MW=false;const AVAIL={};
 const newFirst=a=>MW?[...a.filter(i=>i.extra),...a.filter(i=>!i.extra)]:a;
@@ -960,7 +957,7 @@ const ingFor=slot=>newFirst(ING[slot].filter(i=>MW?(!i.art||AVAIL[i.k]):!i.extra
 /* 絵が届いた材料だけ棚に並べる（art/day/ に置くと自動で出る） */
 let probed=false;function probeArt(){if(probed)return;probed=true;[...ING.season,...ING.land].filter(i=>i.art).forEach(i=>{const im=new Image();im.onload=()=>{AVAIL[i.k]=true;if(MW)drawRows();};im.src='art/day/'+i.art;});}
 function showDict(slot){dictOpen=dictOpen===slot?null:slot;const el=$('dict');document.querySelectorAll('.lab.dk').forEach(b=>b.classList.toggle('on',b.dataset.dict===dictOpen));
- if(!dictOpen){el.hidden=true;guide();return;}const oq=S.queue&&S.queue[S.idx];el.innerHTML=`<h3>${(SHELF_MODE?SHELF_H:DICTH)[slot]}</h3>${oq&&oq.think&&oq.think[slot]?`<p class="dth">マスターの胸の内：（${esc(oq.think[slot])}）</p>`:''}<dl>${ingFor(slot).map(i=>`<dt><i style="background:${i.c}"></i>${esc(SHELF_MODE?SHELF_F[i.k]:i.t)}</dt><dd>${esc((SHELF_MODE?SHELF_D:FEELD)[i.k])}</dd>`).join('')}</dl>`;el.hidden=false;guide();}
+ if(!dictOpen){el.hidden=true;guide();return;}const oq=S.queue&&S.queue[S.idx];const sh=curShelf();el.innerHTML=`<h3>${(sh?sh.h:DICTH)[slot]}</h3>${oq&&oq.think&&oq.think[slot]?`<p class="dth">マスターの胸の内：（${esc(oq.think[slot])}）</p>`:''}<dl>${ingFor(slot).map(i=>`<dt><i style="background:${i.c}"></i>${esc(sh&&sh.f[i.k]||i.t)}</dt><dd>${esc(sh&&sh.d[i.k]||FEELD[i.k])}</dd>`).join('')}</dl>`;el.hidden=false;guide();}
 /* 最初の一杯だけの案内 */
 let thinkKey=null;
 function think(){const el=$('think'),o=S.queue&&S.queue[S.idx],on=!!(o&&o.think&&S.active&&!saying);$('order').classList.toggle('hasthink',on);if(!on){el.hidden=true;thinkKey=null;return;}
@@ -970,7 +967,7 @@ function think(){const el=$('think'),o=S.queue&&S.queue[S.idx],on=!!(o&&o.think&
 function guide(){think();const el=$('guide');const on=ARCHIVE_MODE&&S.night===1&&S.idx===0&&S.active&&!dictOpen;if(!on){el.hidden=true;return;}
  const t=!sel.sky?'まずはベース。あの日の気持ちの色は？':!sel.season?'次は香り。胸の内は、どう動いていた？':!sel.land?'最後に飾り。どんな一日だった？':'「提供する」で、一杯をお出しします';
  el.textContent=t+(!sel.sky?'（?で説明）':'');el.style.whiteSpace='nowrap';el.hidden=false;}
-function drawRows(){const keepX=[...document.querySelectorAll('#rows .chips')].map(e=>e.scrollLeft);const showE=S.night<=1,slots=['sky','season','land'],fins=MW?newFirst(FIN):FIN.filter(f=>!f.extra&&S.unlocked.includes(f.k));const items=x=>x==='fin'?fins:ingFor(x);if(fins.length)slots.push('fin');$('rows').innerHTML=slots.map(slot=>`<div class="row">${slot==="fin"?`<div class="lab">${LAB[slot]}</div>`:`<button class="lab dk" data-dict="${slot}" aria-label="${LAB[slot]}の気持ちの説明">${LAB[slot]}<i>?</i></button>`}<div class="chips">${items(slot).map(it=>`<button class="chip${sel[slot]===it.k?' on':''}${MW&&it.extra?' nw':''}" style="--c:${it.c}" data-s="${slot}" data-k="${it.k}" aria-pressed="${sel[slot]===it.k}"><i></i><b>${esc(it.n)}</b><span>${esc(slot==='fin'?'→'+it.e:(ARCHIVE_MODE&&S.known.includes(it.k)?SHORT[it.k]+'・':'')+(SHELF_MODE?SHELF_T[it.k]:it.t))}</span></button>`).join('')}</div></div>`).join('');
+function drawRows(){const keepX=[...document.querySelectorAll('#rows .chips')].map(e=>e.scrollLeft);const showE=S.night<=1,slots=['sky','season','land'],fins=MW?newFirst(FIN):FIN.filter(f=>!f.extra&&S.unlocked.includes(f.k));const items=x=>x==='fin'?fins:ingFor(x);if(fins.length)slots.push('fin');$('rows').innerHTML=slots.map(slot=>`<div class="row">${slot==="fin"?`<div class="lab">${LAB[slot]}</div>`:`<button class="lab dk" data-dict="${slot}" aria-label="${LAB[slot]}の気持ちの説明">${LAB[slot]}<i>?</i></button>`}<div class="chips">${items(slot).map(it=>`<button class="chip${sel[slot]===it.k?' on':''}${MW&&it.extra?' nw':''}" style="--c:${it.c}" data-s="${slot}" data-k="${it.k}" aria-pressed="${sel[slot]===it.k}"><i></i><b>${esc(it.n)}</b><span>${esc(slot==='fin'?'→'+it.e:(ARCHIVE_MODE&&S.known.includes(it.k)?SHORT[it.k]+'・':'')+(slot!=='fin'&&curShelf()&&curShelf().t[it.k]||it.t))}</span></button>`).join('')}</div></div>`).join('');
  if(MW)document.querySelectorAll('#rows .chips').forEach((e,i)=>{e.scrollLeft=keepX[i]||0;});
  $('serveBtn').disabled=MW?!sel.sky:!(sel.sky&&sel.season&&sel.land);$('rows').classList.toggle('mw',MW);document.querySelectorAll('.lab.dk').forEach(b=>b.classList.toggle('on',b.dataset.dict===dictOpen));guide();}
 $('rows').addEventListener('click',e=>{const d=e.target.closest('.lab.dk');if(d){showDict(d.dataset.dict);return;}const b=e.target.closest('.chip');if(!b||T<busyUntil||!S.active)return;const s=b.dataset.s,k=b.dataset.k;if(s==='fin'&&sel.fin===k){sel.fin=null;D.fin=null;drawRows();return;}if(sel[s]===k)return;sel[s]=k;if(dictOpen)showDict(dictOpen);drawRows();if(!$('order').classList.contains('folded')){finishSay();setFold(true);}act(s,k);});
@@ -1038,7 +1035,7 @@ const saveBook=()=>{if(!ARCHIVE_MODE)return;try{localStorage.setItem('kioku-bar-
 let sayTimer=null,sayText='';
 function say(t){sayText=t;clearInterval(sayTimer);saying=true;think();const el=$('memory');el.textContent='';let i=0;sayTimer=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(sayTimer);saying=false;think();guide();}},42);}
 function finishSay(){clearInterval(sayTimer);const was=saying;saying=false;$('memory').textContent=sayText;think();if(was){guide();}}
-function startNight(){if(!ARCHIVE_MODE){S.night=1;const only=QS.get('only'),pick=SHELF_MODE?[SHELF_STORY]:MAIN_STORIES.filter(o=>o.key===only);S.queue=(pick.length?pick:MAIN_STORIES).map(o=>({...o}));S.idx=0;S.results=[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
+function startNight(){if(!ARCHIVE_MODE){S.night=1;const only=QS.get('only'),pick=MAIN_STORIES.filter(o=>o.key===only);S.queue=(pick.length?pick:MAIN_STORIES).map(o=>({...o}));S.idx=0;S.results=[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
 const FACEW={'仕事帰りの女性':'f1','大学生':'m1','通勤中の会社員':'m2','配達員':'m1','高校の先生':'m2','出張帰りの男性':'m2','ひとり客':'f1','終電を逃した青年':'m1','文庫本を持つ女性':'f1','自転車乗り':'m1','着物の女性':'f2','近所のおじさん':'m2','家族連れの父親':'m2','詩を書く人':'f2'};
 const faceUrl=(o,e)=>`art/faces/${o.face||o.reg||FACEW[o.who]||'m2'}_${e}.webp`,FTEX={};
 function setFace(o){const u=faceUrl(o,1);$('ava').style.backgroundImage=`url(${u})`;silT=1;
@@ -1053,7 +1050,7 @@ function reply(o,m){const miss=['sky','season','land'].filter(k=>!m[k]);if(o.sce
 $('serveBtn').onclick=()=>{if(MW){mwServe();return;}if(!(sel.sky&&sel.season&&sel.land)||!S.active)return;S.active=false;if(dictOpen)showDict(dictOpen);guide();$('serveBtn').disabled=true;setTimeout(startRecall,Math.max(0,readyAt-T)*1000+150);};
 const FINALE={minato:{pos:'63% 50%',cap:'一年後の、雨上がり。'},shino:{pos:'36% 50%',cap:'はじめて会った夜の、浴衣の後ろ姿。'},yui:{pos:'60% 50%',cap:'おかえり、と手を振る母。'}};
 const FEELW=k=>[...ING.sky,...ING.season,...ING.land].find(i=>i.k===k);
-function readsHTML(o,m){return `<div class="reads">${['sky','season','land'].map((x,i)=>{const a=FEELW(o[x]),y=FEELW(sel[x]),at=SHELF_MODE?SHELF_F[o[x]]:a.t,yt=SHELF_MODE?SHELF_F[sel[x]]:y.t;if(o.scenes&&!m[x])return `<div class="rd ng"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">×</span>「${esc(yt)}」では、なかったようです</p><p class="ry">${esc(y.n)}を選びました</p></div></div>`;return `<div class="rd ${m[x]?'ok':'ng'}"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">${m[x]?'○':'×'}</span>${SHELF_MODE?SHELF_Q[x]:o.scenes?'胸の内は':'あの日は'}「<b>${esc(at)}</b>」</p>${o.clue?`<p class="rq">「${esc(o.clue[i])}」</p>`:''}${m[x]?'':`<p class="ry">選んだのは ${esc(y.n)}（${esc(yt)}）</p>`}</div></div>`;}).join('')}</div>`;}
+function readsHTML(o,m){return `<div class="reads">${['sky','season','land'].map((x,i)=>{const a=FEELW(o[x]),y=FEELW(sel[x]),at=o.shelf?o.shelf.f[o[x]]:a.t,yt=o.shelf?o.shelf.f[sel[x]]:y.t;if(o.scenes&&!m[x])return `<div class="rd ng"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">×</span>「${esc(yt)}」では、なかったようです</p><p class="ry">${esc(y.n)}を選びました</p></div></div>`;return `<div class="rd ${m[x]?'ok':'ng'}"><span class="rl">${LAB[x]}</span><div><p class="rf1"><span class="mk">${m[x]?'○':'×'}</span>${o.shelf?o.shelf.q[x]:o.scenes?'胸の内は':'あの日は'}「<b>${esc(at)}</b>」</p>${o.clue?`<p class="rq">「${esc(o.clue[i])}」</p>`:''}${m[x]?'':`<p class="ry">選んだのは ${esc(y.n)}（${esc(yt)}）</p>`}</div></div>`;}).join('')}</div>`;}
 function showFinale(o,then){const F=FINALE[o.reg],el=$('finale'),im=el.querySelector('img'),hint=el.querySelector('.hint');let ok=false,gone=false;const go=()=>{if(!ok||gone)return;gone=true;clearTimeout(auto);then();el.classList.remove('on');hint.classList.remove('on');el.onclick=null;setTimeout(()=>{im.removeAttribute('src');},2000);};
  el.querySelector('small').textContent=o.who.replace(/^.*の(?=[^の]+さん$)/,'')+'の物語';el.querySelector('b').textContent=F.cap;im.style.objectPosition=F.pos;const open=()=>{el.classList.add('on');setTimeout(()=>{ok=true;hint.classList.add('on');},3200);};im.onload=open;im.onerror=()=>{ok=true;gone=true;then();};im.src='art/finale/'+o.reg+'.webp';const auto=setTimeout(()=>{ok=true;go();},14000);el.onclick=go;}
 let RC=0,recallSkip=null;document.addEventListener('pointerdown',()=>{if(recall&&recallSkip)recallSkip();},true);
@@ -1067,7 +1064,7 @@ function doServe(){const o=S.queue[S.idx],m={sky:sel.sky===o.sky,season:sel.seas
  const img=snap(),key=`${sel.sky}-${sel.season}-${sel.land}`,name=cname(sel.sky,sel.season,sel.land,sel.fin),isNew=!BOOK[key];
  if(isNew){BOOK[key]={img,name};saveBook();}[sel.sky,sel.season,sel.land].forEach(k=>{if(!S.known.includes(k))S.known.push(k);});saveSV();let story='';if(o.reg&&n===3){S.eps[o.reg]++;const r=REGS.find(x=>x.id===o.reg);if(S.eps[o.reg]>=r.eps.length){if(!S.unlocked.includes(r.reward))S.unlocked.push(r.reward);const f=FIN.find(x=>x.k===r.reward);story=`${r.who}の物語を見届けました。<br>新しいお酒「${f.n}」が棚に並びます`;}else story=`${r.who}の話が、次の夜に続きます`;saveSV();}else if(o.reg)story='★3つで、話の続きが聞けます';S.results.push({img,n,name,isNew});sClink();
  const fresh=!!(o.scenes&&n===3&&!ARCHIVE_MODE&&albumAdd(o.key));
- $('resultCard').innerHTML=`<div class="rhead"><img class="thumb" src="${img}" alt=""><img class="face" src="${faceUrl(o,n===3?0:n===2?1:2)}" alt="${esc(o.who)}"></div><h2>${esc(name)}</h2><div class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p class="mcount">${SHELF_MODE?'読み':o.scenes?'胸の内':'記憶'}と ${n}/3 一致</p>${o.scenes&&n===3&&o.gift?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>${fresh?'<span class="new">アルバムに残りました</span>':''}`:''}${story?`<p class="story">${story}</p>`:''}${o.scenes&&n===3?'':`<p class="reply">「${esc(reply(o,m))}」</p>`}${readsHTML(o,m)}${isNew&&ARCHIVE_MODE?'<span class="new">図鑑に新しく載りました</span>':''}<div class="talk" id="talk"></div><div class="cardacts">${o.talk?'<button class="btn" id="talkBtn">少し話す</button>':''}${o.scenes&&n<3?'<button class="btn" id="retryBtn">もう一度つくる</button>':''}<button class="btn pri" id="nextBtn">${S.idx<S.queue.length-1?'次のお客さん':'今夜を締めくくる'}</button></div>`;
+ $('resultCard').innerHTML=`<div class="rhead"><img class="thumb" src="${img}" alt=""><img class="face" src="${faceUrl(o,n===3?0:n===2?1:2)}" alt="${esc(o.who)}"></div><h2>${esc(name)}</h2><div class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p class="mcount">${o.shelf?'読み':o.scenes?'胸の内':'記憶'}と ${n}/3 一致</p>${o.scenes&&n===3&&o.gift?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>${fresh?'<span class="new">アルバムに残りました</span>':''}`:''}${story?`<p class="story">${story}</p>`:''}${o.scenes&&n===3?'':`<p class="reply">「${esc(reply(o,m))}」</p>`}${readsHTML(o,m)}${isNew&&ARCHIVE_MODE?'<span class="new">図鑑に新しく載りました</span>':''}<div class="talk" id="talk"></div><div class="cardacts">${o.talk?'<button class="btn" id="talkBtn">少し話す</button>':''}${o.scenes&&n<3?'<button class="btn" id="retryBtn">もう一度つくる</button>':''}<button class="btn pri" id="nextBtn">${S.idx<S.queue.length-1?'次のお客さん':'今夜を締めくくる'}</button></div>`;
  (o.scenes&&n===3?showMemory:showReaction)(o,n,img,reply(o,m),()=>{$('result').hidden=false;});$('nextBtn').onclick=next;if($('retryBtn'))$('retryBtn').onclick=()=>{if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.results.pop();setTimeout(showCustomer,800);};if($('talkBtn'))$('talkBtn').onclick=()=>{$('talkBtn').remove();playTalk(o.talk,o.who);};}
 /* 記憶がよみがえる：一枚の絵をゆっくり動かしながら、お客さんが思い出し、自分で気づいていく */
 function sfxPlay(k){const a=ac();if(!a||muted||!SFX[k])return;SFX[k](a,sfxBus(a,.9*(SFXG[k]||2)),a.currentTime+.05,MIDF(72));}
@@ -1098,7 +1095,7 @@ function showReaction(o,n,img,line,then){const el=$('react'),fa=el.querySelector
 function playTalk(lines,who){const box=$('talk');let i=0;const step=()=>{if(i>=lines.length)return;const isM=i%2===0,p=document.createElement('p'),sm=document.createElement('small'),sp=document.createElement('span');p.className=isM?'m':'';sm.textContent=isM?'マスター':who;p.append(sm,sp);box.append(p);const t=lines[i++];let j=0;const tm=setInterval(()=>{j++;sp.textContent='「'+t.slice(0,j)+(j>=t.length?'」':'');if(j>=t.length){clearInterval(tm);setTimeout(step,500);}},38);};step();}
 function next(){if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.idx++;if(S.idx>=S.queue.length)setTimeout(summary,700);else setTimeout(showCustomer,800);}
 function summary(){const tot=S.results.reduce((a,r)=>a+r.n,0),nw=S.results.filter(r=>r.isNew).length;
- const okN=S.results.filter(r=>r.n===3).length;$('resultCard').innerHTML=!ARCHIVE_MODE?`<h2>今夜は、ここまで</h2><p class="lead" style="margin:4px 0 2px">${okN===S.results.length?`${S.results.length>1?S.results.length+'人とも':'お客さんは'}、忘れていた景色を思い出して帰っていきました。`:okN?`${S.results.length}人のうち${okN}人が、忘れていた景色を思い出しました。`:'今夜は、まだ誰も思い出せませんでした。'}</p><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><div class="cardacts">${ALBUM.length&&!SHELF_MODE?'<button class="btn" id="sumMw">賄いをつくる</button>':''}<button class="btn pri" id="nightBtn">もう一度、最初から</button></div>`:`<h2>${S.night}夜目、閉店です</h2><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><p>新しく図鑑に載った一杯：${nw}</p><div class="cardacts"><button class="btn" id="sumBook">図鑑を見る</button><button class="btn pri" id="nightBtn">次の夜へ</button></div>`;
+ const okN=S.results.filter(r=>r.n===3).length;$('resultCard').innerHTML=!ARCHIVE_MODE?`<h2>今夜は、ここまで</h2><p class="lead" style="margin:4px 0 2px">${okN===S.results.length?`${S.results.length>1?S.results.length+'人とも':'お客さんは'}、忘れていた景色を思い出して帰っていきました。`:okN?`${S.results.length}人のうち${okN}人が、忘れていた景色を思い出しました。`:'今夜は、まだ誰も思い出せませんでした。'}</p><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><div class="cardacts">${ALBUM.length?'<button class="btn" id="sumMw">賄いをつくる</button>':''}<button class="btn pri" id="nightBtn">もう一度、最初から</button></div>`:`<h2>${S.night}夜目、閉店です</h2><p class="stars">★ ${tot} / ${S.results.length*3}</p><div class="strip">${S.results.map(r=>`<figure><img src="${r.img}" alt="${esc(r.name)}"><figcaption>${'★'.repeat(r.n)||'☆'}</figcaption></figure>`).join('')}</div><p>新しく図鑑に載った一杯：${nw}</p><div class="cardacts"><button class="btn" id="sumBook">図鑑を見る</button><button class="btn pri" id="nightBtn">次の夜へ</button></div>`;
  $('result').hidden=false;if($('sumBook'))$('sumBook').onclick=openBook;if($('sumMw'))$('sumMw').onclick=()=>{$('result').hidden=true;startMawai();};$('nightBtn').onclick=()=>{if($('result').hidden)return;$('result').hidden=true;S.night++;saveSV();startNight();};}
 function openBook(){const keys=[];ingFor('sky').forEach(a=>ingFor('season').forEach(b=>ingFor('land').forEach(c=>keys.push([a.k,b.k,c.k]))));const got=keys.filter(k=>BOOK[k.join('-')]).length;
  $('bookCard').innerHTML=`<h2>図鑑</h2><p style="color:var(--mute);margin:0">見つけた一杯 ${got} / ${keys.length}</p><div class="grid">${keys.map(k=>{const b=BOOK[k.join('-')];return b?`<div class="cell"><img src="${b.img}" alt=""><span>${esc(b.name)}</span></div>`:'<div class="cell">？</div>';}).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
@@ -1110,7 +1107,7 @@ function openAlbum(){const n=MAIN_STORIES.filter(o=>ALBUM.includes(o.key)).lengt
  $('bookCard').innerHTML=`<h2>思い出のアルバム</h2><p style="color:var(--mute);margin:0">よみがえった記憶 ${n} / ${MAIN_STORIES.length}</p>${n&&!MW?'<p style="color:var(--mute);margin:6px 0 0;font-size:13px">思い出した人には、もう一度会えます。</p>':''}<div class="album">${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?`<figure class="ac${MW?'':' go'}"${MW?'':` data-key="${o.key}" role="button" tabindex="0"`}>${o.noart?'<div class="ph" style="font-size:12px">絵は準備中</div>':`<img src="art/memory/${o.key}.webp" alt="" loading="lazy">`}<figcaption><small>${esc(o.who)}</small>「${esc(o.gift)}」${MW?'':'<span class="again">もう一度会う ›</span>'}</figcaption></figure>`:`<figure class="ac lock"><div class="ph">？</div><figcaption><small>${esc(o.who)}</small>まだ、思い出していない</figcaption></figure>`).join('')}</div><div class="cardacts"><button class="btn pri" id="bookClose">閉じる</button></div>`;
  $('book').hidden=false;$('bookClose').onclick=()=>closeModal('book');}
 /* 思い出した人には、アルバムからもう一度会える（初回は決まった順。まだ会っていない人は選べない） */
-function replayCustomer(key){if(MW||ARCHIVE_MODE||!ALBUM.includes(key))return;const base=SHELF_MODE&&key==='yaoya'?SHELF_STORY:MAIN_STORIES.find(o=>o.key===key);if(!base)return;
+function replayCustomer(key){if(MW||ARCHIVE_MODE||!ALBUM.includes(key))return;const base=MAIN_STORIES.find(o=>o.key===key);if(!base)return;
  closeModal('book');if(dictOpen)showDict(dictOpen);stopTheme();silT=0;clearGlass();S.active=false;$('result').hidden=true;
  const o={...base};S.queue=[o];S.idx=0;S.results=[];if(!o.noart){const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';}setTimeout(showCustomer,800);}
 const albumGo=e=>{const f=e.target.closest('.ac.go');if(f)replayCustomer(f.dataset.key);};
@@ -1146,13 +1143,12 @@ function mwServe(){if(!sel.sky||!S.active)return;S.active=false;if(dictOpen)show
    $('mwAgainBtn').onclick=()=>{$('result').hidden=true;stopTheme();clearGlass();setTimeout(()=>{S.active=true;moodStart({sky:'night'});drawRows();},900);};
    $('mwExitBtn').onclick=()=>{$('result').hidden=true;stopTheme();moodStop(.8);MW=false;clearGlass();S.active=false;$('hintBtn').hidden=false;document.querySelector('.acts').classList.remove('mw');$('serveBtn').textContent='提供する';$('ava').classList.remove('mwava');$('intro').hidden=false;mwEntry();};
   },3600);},Math.max(0,readyAt-T)*1000+150);}
-function mwEntry(){$('mawaiBtn').hidden=ARCHIVE_MODE||SHELF_MODE||!(ALBUM.length||new URLSearchParams(location.search).has('mawai'));}
+function mwEntry(){$('mawaiBtn').hidden=ARCHIVE_MODE||!(ALBUM.length||new URLSearchParams(location.search).has('mawai'));}
 mwEntry();
 $('mawaiBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}ac();$('intro').hidden=true;startMawai();for(const tm in ARTSET){const A=ARTSET[tm];for(const f of['01_sky.webp',A.road]){const im=new Image();im.src='art/'+A.dir+f;}}};
 $('openBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}ac();$('intro').hidden=true;startNight();for(const tm in ARTSET){const A=ARTSET[tm];for(const f of['01_sky.webp',A.road]){const im=new Image();im.src='art/'+A.dir+f;}}};
 $('openBtn').disabled=false;$('openBtn').textContent=S.night>1?`${S.night}夜目を開店する`:'開店する';
-if(SHELF_MODE){document.querySelector('#intro .lead.main-version').textContent='実験版：その人らしさを読む';document.querySelectorAll('#intro .lead.main-version')[1].innerHTML='いらっしゃいませ。<br>ここは、その人らしさに合う一杯で<br>忘れていた景色を、思い出してもらう店です。';document.querySelector('#intro .note.main-version').innerHTML='お客さんは、「こうでなければ」という思い込みを抱えてやってきます。話から、<b>何に縛られているか</b>（ベース）、<b>本当はどんな人か</b>（香り）、<b>今、どう歩いているか</b>（飾り）を読み取って、一杯を作ってください。読みが合うと、忘れていた記憶がよみがえります。';}
-if(!ARCHIVE_MODE)$('tip').textContent=SHELF_MODE?'段の名前の「?」で、言葉の説明が出ます。外れても作り直せます。':'段の名前の「?」で、気持ちの説明が出ます。外れても作り直せます。';
+if(!ARCHIVE_MODE)$('tip').textContent='段の名前の「?」で、言葉の説明が出ます。外れても作り直せます。';
 
 /* ---------- 画面合わせ ---------- */
 function measure(){const tr=$('top').getBoundingClientRect(),sr=$('shelf').getBoundingClientRect(),g=$('guide');freeTop=tr.bottom;freeBot=g&&!g.hidden?Math.min(sr.top,g.getBoundingClientRect().top-6):sr.top;}
