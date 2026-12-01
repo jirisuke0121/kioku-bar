@@ -480,6 +480,8 @@ const rim=new THREE.Mesh(new THREE.TorusGeometry(bowlR(1)-.004,.009,8,96),new TH
 
 /* ---------- グラスの中の景色（描いた絵を重ねる2.5D） ---------- */
 const RW=1024,RH=600,AS=RW/RH,MG=1.0625;
+/* グラスに映す景色の枠（中心の高さ・半幅）。絵を少し引いて、道と地面まで映す */
+const FRAME_Y=1.62,FRAME_W=.86;
 const RT=new THREE.WebGLRenderTarget(RW,RH,{type:THREE.HalfFloatType,samples:4});
 const RT2=new THREE.WebGLRenderTarget(RW,RH,{type:THREE.HalfFloatType});
 const sD=new THREE.Scene();
@@ -732,6 +734,11 @@ function loadArt(A){if(A.loading)return;A.loading=true;if(A.recolor){if(A.rc){A.
 /* 道と家並みは、お客さんごとに差し替えられる（話に road があれば art/(dir)02_road_<road>.webp を使う） */
 const ROADS=['shotengai'],curRoad=()=>{const o=S.queue&&S.queue[S.idx];return o&&o.road||null;};
 const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'02_road_houses.webp'},night:{dir:'night/',road:'02_road_houses.webp'},melon:{dir:'day/',road:'02_road_houses.webp',sky:'melon/01_sky.webp'}};
+/* グラスに映るのは絵の中央・地平線まわりだけ（横は中央6割、縦は上から3〜7割）。
+   飾りの絵は、消失点に向かって縮める＝道の奥へ送ることで、遠近を崩さずにその範囲へ入れる。[倍率, 横ずらし, 縦ずらし] */
+const VPY={dusk:.543,day:.586,night:.605,melon:.586};
+const XF={pole:[.72,0,0],torii:[1,0,0],rail:[.62,0,0],mint:[.9,.13,-.07],orange:[.8,-.13,0]};
+const toVP=(tm,[sc,dx,dy])=>({s:sc,x:dx,y:(VPY[tm]-.5)*(1-sc)+dy});
 for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  const n0=ARTS.length;
  addArt(A.sky||f('01_sky.webp'),2.5,.06,()=>D.sky===tm,['clouds','summer-cloud']).isSky=true;
@@ -739,11 +746,11 @@ for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  [1,-1].forEach(sx=>{const G=addArt(f('13_smoke_fog.webp'),8.8,.5,()=>D.sky===tm&&D.fin==='smoke',[]);G.fog=sx;G.m.scale.x=sx;});
  addArt(f(A.road),4.5,.3,()=>D.sky===tm&&!curRoad(),['far','ground']).road=null;
  ROADS.forEach(r=>addArt(f(`02_road_${r}.webp`),4.5,.3,()=>D.sky===tm&&curRoad()===r,['far','ground']).road=r);
- addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']);
- addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']);
- addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']);
+ addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']).xf=toVP(tm,XF.pole);
+ addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']).xf=toVP(tm,XF.torii);
+ addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']).xf=toVP(tm,XF.rail);
  [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
- [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),7.6,dp,()=>D.sky===tm&&D.land===ld,[ld]));/* ベンチとバス停は、紫陽花に隠れないよう季節の絵より手前に描く */
+ [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),7.6,dp,()=>D.sky===tm&&D.land===ld,[ld]).xf=toVP(tm,XF[ld]));/* ベンチとバス停は、紫陽花に隠れないよう季節の絵より手前に描く */
  ARTS.slice(n0).forEach(A=>A.tm=tm);}
 const SEAS=['spring','summer','autumn','winter','rainy'],LANDS=['pole','torii','rail','mint','orange'];
 const slotOf=k=>SEAS.includes(k)||k==='summer-cloud'?'season':LANDS.includes(k)?'land':'sky';
@@ -757,24 +764,25 @@ function replacedKeys(){const r=new Set();if(!ART)return r;for(const A of ARTS)i
 
 
 /* 仕上げの演出（雨・花火・流れ星） */
-const rainTex=ctex(16,64,g=>{const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(225,238,255,.95)');g.fillStyle=gr;g.fillRect(7,4,2,60);});
-const RAIN=(()=>{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({size:26/PR,sizeAttenuation:false,map:rainTex,transparent:true,depthWrite:false,depthTest:false,opacity:0}));})();RAIN.renderOrder=9;sD.add(RAIN);
-const WET=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({color:'#5d6f88',transparent:true,opacity:0,depthTest:false,depthWrite:false}));WET.renderOrder=8.9;sD.add(WET);
-const FWN=320,FW=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(FWN*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(FWN*3),3));return new THREE.Points(g,new THREE.PointsMaterial({size:7/PR,sizeAttenuation:false,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));})();FW.renderOrder=8.6;sD.add(FW);
+const rainTex=ctex(16,64,g=>{const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(225,238,255,.95)');g.fillStyle=gr;g.fillRect(7.2,4,1.6,60);});
+const RAIN=(()=>{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({size:34,sizeAttenuation:false,map:rainTex,transparent:true,depthWrite:false,depthTest:false,opacity:0}));})();RAIN.renderOrder=9;sD.add(RAIN);
+const WET=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({color:'#2f3d5c',transparent:true,opacity:0,depthTest:false,depthWrite:false}));WET.renderOrder=8.9;sD.add(WET);
+const FWN=320,FW=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(FWN*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(FWN*3),3));return new THREE.Points(g,new THREE.PointsMaterial({size:15,sizeAttenuation:false,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));})();FW.renderOrder=8.6;sD.add(FW);
+const GLOW=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));GLOW.renderOrder=8.55;sD.add(GLOW);/* 花火や金箔の光が、景色全体を照らす */
 const bursts=[];let fwNext=0,fwSlot=0;
 const starTex=ctex(128,8,g=>{const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,250,230,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,2,128,4);});
-const STAR=new THREE.Mesh(new THREE.PlaneGeometry(.32,.012),new THREE.MeshBasicMaterial({map:starTex,transparent:true,opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));STAR.renderOrder=8.7;STAR.rotation.z=.44;sD.add(STAR);let starT=9,starNext=1;
+const STAR=new THREE.Mesh(new THREE.PlaneGeometry(.7,.03),new THREE.MeshBasicMaterial({map:starTex,transparent:true,opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));STAR.renderOrder=8.7;STAR.rotation.z=.37;sD.add(STAR);let starT=9,starNext=1;
 /* 賄いの材料の演出：メロンソーダの泡・金箔・スモーク・バタフライピー */
-const ptsLayer=(n,tex,size,color,add,init)=>{const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:size/PR,sizeAttenuation:false,map:tex,color,transparent:true,depthWrite:false,depthTest:false,opacity:0,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));return o;};
-const BUB=ptsLayer(170,dotTex,6,'#f2fff4',true);BUB.renderOrder=8.4;sD.add(BUB);
-const GOLD=ptsLayer(80,sparkTex,24,'#ffc84a',true);GOLD.renderOrder=8.65;sD.add(GOLD);
+const ptsLayer=(n,tex,size,color,add,init)=>{const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*AS;p[i*3+1]=(Math.random()-.5)*1.1;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size:size,sizeAttenuation:false,map:tex,color,transparent:true,depthWrite:false,depthTest:false,opacity:0,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));return o;};
+const BUB=ptsLayer(170,dotTex,10,'#f2fff4',true);BUB.renderOrder=8.4;sD.add(BUB);
+const GOLD=ptsLayer(70,sparkTex,30,'#ffc84a',true);GOLD.renderOrder=8.65;sD.add(GOLD);
 const fogTex=ctex(512,256,(g,w,h)=>{for(let i=0;i<90;i++){const x=Math.random()*w,y=h*(.5+Math.pow(Math.random(),.7)*.45),r=20+Math.random()*60,sy=.28+Math.random()*.25,a=.06+Math.random()*.12;for(const dx of[-w,0,w]){g.save();g.translate(x+dx,y);g.scale(1,sy);const gr=g.createRadialGradient(0,0,0,0,0,r*2);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-r*2,-r*2,r*4,r*4);g.restore();}}});fogTex.wrapS=THREE.RepeatWrapping;
 const SMOKE=[0,1].map(i=>{const t=fogTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.x=i?1.4:1;const m=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({map:t,color:'#eef2fa',transparent:true,opacity:0,depthTest:false,depthWrite:false}));m.renderOrder=8.8+i*.01;sD.add(m);return m;});
 const peaTex=ctex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,.25)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
 const PEA=new THREE.Mesh(new THREE.PlaneGeometry(AS*MG,MG),new THREE.MeshBasicMaterial({map:peaTex,color:'#3d6bff',transparent:true,opacity:0,depthTest:false,depthWrite:false}));PEA.renderOrder=8.95;sD.add(PEA);let peaT=0;
 const PEA_A=new THREE.Color('#3d6bff'),PEA_B=new THREE.Color('#b35cff');
 /* バタフライピー：空の絵そのものを、青からすみれ色へ染めていく */
-const PEA_W=new THREE.Color(1,1,1),PEA_T=new THREE.Color(.72,.82,1.25),PEA_T2=new THREE.Color(1.05,.62,1.3),PEA_SKY=new THREE.Color(1,1,1);
+const PEA_W=new THREE.Color(1,1,1),PEA_T=new THREE.Color(.55,.72,1.35),PEA_T2=new THREE.Color(1.0,.5,1.4),PEA_SKY=new THREE.Color(1,1,1);
 
 /* ---------- 液体 ---------- */
 const LU={tScene:{value:RT.texture},tPrev:{value:RT2.texture},uMix:{value:1},uStir:{value:0},uSpin:{value:1},uSC:{value:new THREE.Vector2(.5,.5)},uDyeC:{value:new THREE.Color(1,1,1)},uDyeT:{value:99},uFocus:{value:1},uRect:{value:new THREE.Vector4(0,0,1,1)},uFillY:{value:BY0},uTint:{value:new THREE.Color(1,1,1)},uTintB:{value:new THREE.Color(1,1,1)},uBY0:{value:BY0+.03},uTintAmt:{value:.05},uTime:{value:0},uWob:{value:0},uTop:{value:0},uAlpha:{value:0}};
@@ -1174,7 +1182,7 @@ function placeCamera(dt){if(canvas.clientWidth!==W||canvas.clientHeight!==H)resi
  const y=yaw+Math.sin(T*.21)*.035+(recall?Math.sin(T*.7)*.16:0),p=pitch+Math.sin(T*.17)*.012;
  camera.position.set(Math.sin(y)*Math.cos(p)*dist,1.0+Math.sin(p)*dist,Math.cos(y)*Math.cos(p)*dist);
  camera.setViewOffset(W,H,0,off,W,H);camera.lookAt(0,1.0,0);camera.updateMatrixWorld();
- vRight.setFromMatrixColumn(camera.matrixWorld,0);vC.set(0,1.58,0);vR.copy(vC).addScaledVector(vRight,.93);vC.project(camera);vR.project(camera);
+ vRight.setFromMatrixColumn(camera.matrixWorld,0);vC.set(0,FRAME_Y,0);vR.copy(vC).addScaledVector(vRight,FRAME_W);vC.project(camera);vR.project(camera);
  const bw=W*PR,bh=H*PR,cx=(vC.x*.5+.5)*bw,cy=(vC.y*.5+.5)*bh,hw=Math.abs((vR.x*.5+.5)*bw-cx)*1.02;
  LU.uRect.value.set(cx,cy,hw,hw*RH/RW);
  PAR.x=y;PAR.y=p-.13;}
@@ -1188,7 +1196,7 @@ function update(dt){
  SKY.m.position.set(-PAR.x*.03*AS,-PAR.y*.02,0);
  const blink=Math.floor(T*2.2)%2;
  const rep=replacedKeys(),hideAll=ART&&!D.sky;if(ART&&D.sky)for(const A of ARTS)if(A.tm===D.sky&&!A.ready&&!A.failed)loadArt(A);
- for(const A of ARTS){const on=ART&&A.cond();if(A.ready&&!on&&A.rev<=0&&D.sky&&A.tm!==D.sky){A.u.tMap.value.dispose();A.u.tMap.value=blankTex;A.ready=false;A.loading=false;}if(on&&!A.ready&&!A.failed)loadArt(A);if(A.rev<=.001&&on&&A.ready)A.sty=RVS[A.slot];if(A.delay>0)A.delay-=dt;else A.rev=clamp(A.rev+(on&&A.ready?dt/(recall?1.3:2.4):-dt/.7),0,1);A.m.visible=A.ready&&A.rev>.001;if(!A.m.visible)continue;A.u.uRev.value=A.rev;A.u.uA.value=1;applyRV(A);const e=A.rev*A.rev*(3-2*A.rev);A.m.position.set(-PAR.x*A.depth*.05*AS,-.012-PAR.y*A.depth*.06-(1-e)*.025,0);if(A.isSky)A.u.uMul.value.copy(PEA_SKY);if(A.fog)A.m.position.x+=Math.sin(T*.12+A.fog)*.035*A.fog;}
+ for(const A of ARTS){const on=ART&&A.cond();if(A.ready&&!on&&A.rev<=0&&D.sky&&A.tm!==D.sky){A.u.tMap.value.dispose();A.u.tMap.value=blankTex;A.ready=false;A.loading=false;}if(on&&!A.ready&&!A.failed)loadArt(A);if(A.rev<=.001&&on&&A.ready)A.sty=RVS[A.slot];if(A.delay>0)A.delay-=dt;else A.rev=clamp(A.rev+(on&&A.ready?dt/(recall?1.3:2.4):-dt/.7),0,1);A.m.visible=A.ready&&A.rev>.001;if(!A.m.visible)continue;A.u.uRev.value=A.rev;A.u.uA.value=1;applyRV(A);const e=A.rev*A.rev*(3-2*A.rev);A.m.position.set(-PAR.x*A.depth*.05*AS,-.012-PAR.y*A.depth*.06-(1-e)*.025,0);if(A.xf){A.m.scale.set(A.xf.s,A.xf.s,1);A.m.position.x+=A.xf.x*AS*MG;A.m.position.y-=A.xf.y*AS*MG/1.5;}if(A.isSky)A.u.uMul.value.copy(PEA_SKY);if(A.fog)A.m.position.x+=Math.sin(T*.12+A.fog)*.035*A.fog;}
  for(const L of LAYERS){const k2=L.cloud?(L.key==='clouds'?'clouds':'summer-cloud'):L.key;const on=!hideAll&&!!(L.always||L.key===D.season||L.key===D.land)&&!rep.has(k2);if(on&&!L.ready)ensure(L);
   if(L.rev<=.001&&on)L.sty=RVS[L.slot];if(L.delay>0)L.delay-=dt;else L.rev=clamp(L.rev+(on?dt/(recall?1.3:2.4):-dt/.7),0,1);L.m.visible=L.ready&&L.rev>.001;if(!L.m.visible)continue;applyRV(L);
   const u=L.u,e=L.rev*L.rev*(3-2*L.rev);u.uRev.value=L.rev;u.uGam.value=cur.gam;L.m.position.set(-PAR.x*L.depth*.05*AS,-PAR.y*L.depth*.06-(1-e)*.025,0);
@@ -1203,16 +1211,17 @@ function update(dt){
  // 客の影
  silMat.opacity=lerp(silMat.opacity,W/H>.85?silT*.92:0,1-Math.exp(-dt*3));{const sd=camera.position.distanceTo(silS.position),shw=sd*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*(W/H);silS.position.x=-clamp(shw*.72,1.35,2.9);}
  // 仕上げ
- const fin=D.fin;RAIN.material.opacity=lerp(RAIN.material.opacity,fin==='rain'?.75:0,k*2);WET.material.opacity=lerp(WET.material.opacity,fin==='rain'?.16:0,k*2);
+ const fin=D.fin;RAIN.material.opacity=lerp(RAIN.material.opacity,fin==='rain'?.72:0,k*2);WET.material.opacity=lerp(WET.material.opacity,fin==='rain'?.42:0,k*2);
  if(RAIN.material.opacity>.01){const ra=RAIN.geometry.attributes.position.array;for(let i=0;i<ra.length;i+=3){ra[i+1]-=1.5*dt;ra[i]-=.12*dt;if(ra[i+1]<-.56){ra[i+1]+=1.12;ra[i]=(Math.random()-.5)*AS;}}RAIN.geometry.attributes.position.needsUpdate=true;}
- if(fin==='fire'&&T>fwNext){fwNext=T+.9+Math.random()*.8;bursts.push({x:(Math.random()-.5)*1.1,y:.14+Math.random()*.24,t:0,c:new THREE.Color().setHSL(Math.random(),.9,.62),i0:fwSlot});fwSlot=(fwSlot+80)%FWN;if(bursts.length>4)bursts.shift();}
- {const fp=FW.geometry.attributes.position.array,fc=FW.geometry.attributes.color.array;fc.fill(0);for(const b of bursts){b.t+=dt;const f=Math.max(0,1-b.t/1.8);for(let j=0;j<80;j++){const i=(b.i0+j)%FWN,a=j/80*Math.PI*2,r=(.13+(j%5)*.012)*(1-Math.exp(-b.t*3));fp[i*3]=b.x+Math.cos(a)*r;fp[i*3+1]=b.y+Math.sin(a)*r-b.t*b.t*.03;fc[i*3]=b.c.r*f;fc[i*3+1]=b.c.g*f;fc[i*3+2]=b.c.b*f;}}FW.geometry.attributes.position.needsUpdate=true;FW.geometry.attributes.color.needsUpdate=true;}
- if(fin==='star'&&T>starNext){starNext=T+2+Math.random()*2;starT=0;STAR.position.set(.2+Math.random()*.5,.42,0);}
- starT+=dt;STAR.material.opacity=starT<.9?Math.sin(starT/.9*Math.PI):0;if(starT<.9){STAR.position.x-=.55*dt;STAR.position.y-=.26*dt;}
+ if(fin==='fire'&&T>fwNext){fwNext=T+.7+Math.random()*.6;bursts.push({x:(Math.random()-.5)*.8,y:.1+Math.random()*.1,t:0,c:new THREE.Color().setHSL(Math.random(),.9,.62),i0:fwSlot});fwSlot=(fwSlot+80)%FWN;if(bursts.length>4)bursts.shift();}
+ {const fp=FW.geometry.attributes.position.array,fc=FW.geometry.attributes.color.array;fc.fill(0);for(const b of bursts){b.t+=dt;const f=Math.max(0,1-b.t/1.8);for(let j=0;j<80;j++){const i=(b.i0+j)%FWN,a=j/80*Math.PI*2,r=(.15+(j%5)*.022)*(1-Math.exp(-b.t*3));fp[i*3]=b.x+Math.cos(a)*r;fp[i*3+1]=b.y+Math.sin(a)*r-b.t*b.t*.03;fc[i*3]=b.c.r*f;fc[i*3+1]=b.c.g*f;fc[i*3+2]=b.c.b*f;}}FW.geometry.attributes.position.needsUpdate=true;FW.geometry.attributes.color.needsUpdate=true;
+  const nb=bursts[bursts.length-1],gf=fin==='fire'&&nb?Math.max(0,1-nb.t/.9):0,gg=fin==='gold'?.5+.5*Math.sin(T*1.3):0;if(gf>0)GLOW.material.color.copy(nb.c);else if(fin==='gold')GLOW.material.color.set('#ff9a2e');GLOW.material.opacity=lerp(GLOW.material.opacity,fin==='fire'?gf*.2:fin==='gold'?.1+gg*.06:0,k*4);}
+ if(fin==='star'&&T>starNext){starNext=T+1.3+Math.random()*1.2;starT=0;STAR.position.set(.25+Math.random()*.45,.3,0);}
+ starT+=dt;STAR.material.opacity=starT<.9?Math.sin(starT/.9*Math.PI):0;if(starT<.9){STAR.position.x-=.9*dt;STAR.position.y-=.35*dt;}
  {const bo=D.sky==='melon'?.6:0;BUB.material.opacity=lerp(BUB.material.opacity,bo,k*2);if(BUB.material.opacity>.01){const a=BUB.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]+=(.05+(i%7)*.012)*dt;a[i]+=Math.sin(T*2+i)*.01*dt;if(a[i+1]>.56){a[i+1]-=1.12;a[i]=(Math.random()-.5)*AS;}}BUB.geometry.attributes.position.needsUpdate=true;}}
- {GOLD.material.opacity=lerp(GOLD.material.opacity,fin==='gold'?.95:0,k*2);if(GOLD.material.opacity>.01){const a=GOLD.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=(.035+(i%5)*.006)*dt;a[i]+=Math.sin(T*.9+i*1.7)*.025*dt;if(a[i+1]<-.56){a[i+1]+=1.12;a[i]=(Math.random()-.5)*AS;}}GOLD.geometry.attributes.position.needsUpdate=true;GOLD.material.size=(22+Math.sin(T*3)*4)/PR;}}
+ {GOLD.material.opacity=lerp(GOLD.material.opacity,fin==='gold'?.95:0,k*2);if(GOLD.material.opacity>.01){const a=GOLD.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=(.035+(i%5)*.006)*dt;a[i]+=Math.sin(T*.9+i*1.7)*.025*dt;if(a[i+1]<-.56){a[i+1]+=1.12;a[i]=(Math.random()-.5)*AS;}}GOLD.geometry.attributes.position.needsUpdate=true;GOLD.material.size=30+Math.sin(T*3)*6;}}
  SMOKE.forEach((m,i)=>{m.material.opacity=lerp(m.material.opacity,0,k*(i?1.4:2));m.material.map.offset.x+=dt*(i?.012:-.008);m.position.y=-.06+Math.sin(T*.3+i)*.01;});
- {if(fin==='pea')peaT+=dt;else peaT=0;const e=clamp(peaT/5,0,1),es=e*e*(3-2*e);PEA.material.color.copy(PEA_A).lerp(PEA_B,es);PEA.material.opacity=lerp(PEA.material.opacity,fin==='pea'?.07+es*.05:0,k*2);PEA_SKY.lerp(fin==='pea'?PEA_T.clone().lerp(PEA_T2,es):PEA_W,k*1.5);}
+ {if(fin==='pea')peaT+=dt;else peaT=0;const e=clamp(peaT/5,0,1),es=e*e*(3-2*e);PEA.material.color.copy(PEA_A).lerp(PEA_B,es);PEA.material.opacity=lerp(PEA.material.opacity,fin==='pea'?.22+es*.16:0,k*2);PEA_SKY.lerp(fin==='pea'?PEA_T.clone().lerp(PEA_T2,es):PEA_W,k*1.5);}
  // 外の舞うもの
  const ps=PSTYLE[D.season||'none'],om=PO.material;if(om.map!==ps.tex){om.map=ps.tex;om.needsUpdate=true;}om.color.lerp(col(ps.c),k);om.size=lerp(om.size,ps.s,k);om.opacity=lerp(om.opacity,ps.o,k);
  const oa=PO.geometry.attributes.position.array;for(let i=0;i<oa.length;i+=3){oa[i+1]-=ps.v*dt;oa[i]+=Math.sin(T*.7+i*.37)*ps.sw*dt;if(oa[i+1]<-.1)oa[i+1]+=4;if(oa[i+1]>4)oa[i+1]-=4;}PO.geometry.attributes.position.needsUpdate=true;
