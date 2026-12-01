@@ -737,7 +737,7 @@ const ARTSET={dusk:{dir:'',road:'02_road_houses_v2.webp'},day:{dir:'day/',road:'
 /* グラスに映るのは絵の中央・地平線まわりだけ（横は中央6割、縦は上から3〜7割）。
    飾りの絵は、消失点に向かって縮める＝道の奥へ送ることで、遠近を崩さずにその範囲へ入れる。[倍率, 横ずらし, 縦ずらし] */
 const VPY={dusk:.543,day:.586,night:.605,melon:.586};
-const XF={pole:[.72,0,0],torii:[1,0,0],rail:[.62,0,0],mint:[1,0,0],orange:[1,0,0]};
+const XF={pole:[1,0,0],torii:[1,0,0],rail:[1,0,0],mint:[1,0,0],orange:[1,0,0]};
 const toVP=(tm,[sc,dx,dy])=>({s:sc,x:dx,y:(VPY[tm]-.5)*(1-sc)+dy});
 for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  const n0=ARTS.length;
@@ -749,7 +749,7 @@ for(const tm in ARTSET){const A=ARTSET[tm],f=n=>A.dir+n;
  addArt(f('03_utility_poles.webp'),6.5,.6,()=>D.sky===tm&&D.land==='pole',['pole']).xf=toVP(tm,XF.pole);
  addArt(f('08_torii.webp'),6.5,.55,()=>D.sky===tm&&D.land==='torii',['torii']).xf=toVP(tm,XF.torii);
  addArt(f('09_railroad.webp'),6.5,.65,()=>D.sky===tm&&D.land==='rail',['rail']).xf=toVP(tm,XF.rail);
- [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),7.5,.9,()=>D.sky===tm&&D.season===se,[se]));
+ [['04_autumn_trees.webp','autumn'],['05_spring_trees.webp','spring'],['06_summer_trees.webp','summer'],['07_winter_trees.webp','winter'],['10_rainy_hydrangea.webp','rainy']].forEach(([fn,se])=>addArt(f(fn),6.4,.9,()=>D.sky===tm&&D.season===se,[se]));/* 季節の絵は目印より奥。雪の木や紫陽花で電柱・鳥居・踏切が隠れないように */
  [['11_mint_bench.webp','mint',.6],['12_orange_busstop.webp','orange',.6]].forEach(([fn,ld,dp])=>addArt(f(fn),7.6,dp,()=>D.sky===tm&&D.land===ld,[ld]).xf=toVP(tm,XF[ld]));/* ベンチとバス停は、紫陽花に隠れないよう季節の絵より手前に描く */
  ARTS.slice(n0).forEach(A=>A.tm=tm);}
 const SEAS=['spring','summer','autumn','winter','rainy'],LANDS=['pole','torii','rail','mint','orange'];
@@ -1050,7 +1050,7 @@ const saveBook=()=>{if(!ARCHIVE_MODE)return;try{localStorage.setItem('kioku-bar-
 let sayTimer=null,sayText='';
 function say(t){sayText=t;clearInterval(sayTimer);saying=true;think();const el=$('memory');el.textContent='';let i=0;sayTimer=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(sayTimer);saying=false;think();guide();}},42);}
 function finishSay(){clearInterval(sayTimer);const was=saying;saying=false;$('memory').textContent=sayText;think();if(was){guide();}}
-function startNight(from){if(!ARCHIVE_MODE){S.night=1;const only=QS.get('only'),pick=MAIN_STORIES.filter(o=>o.key===only);S.full=!pick.length;S.queue=(pick.length?pick:MAIN_STORIES).map(o=>({...o}));S.idx=S.full&&from>0?from:0;S.results=[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
+function startNight(from){if(!ARCHIVE_MODE){S.night=1;const only=QS.get('only'),pick=MAIN_STORIES.filter(o=>o.key===only);S.full=!pick.length;S.queue=(pick.length?pick:MAIN_STORIES).map(o=>({...o}));S.idx=S.full&&from>0?from:0;S.results=S.idx>0?resLoad().slice(0,S.idx):[];S.queue.forEach(o=>{if(o.noart)return;const im=new Image();im.onload=()=>{o.mem=im;};im.src='art/memory/'+o.key+'.webp';});showCustomer();return;}const regs=REGS.filter(r=>S.night>=r.from&&S.eps[r.id]<r.eps.length).map(r=>({...r.eps[S.eps[r.id]],who:r.who,look:r.look,rim:r.rim,reg:r.id,epNo:S.eps[r.id]+1,epAll:r.eps.length})),n=5-regs.length;if(S.deck.length<n)S.deck=S.deck.concat(ORDERS.slice().sort(()=>Math.random()-.5));const rs=S.deck.splice(0,n),gs=regs.slice(),q=[];while(gs.length||rs.length){if(gs.length&&(gs.length>=rs.length||!rs.length))q.push(gs.shift());if(rs.length)q.push(rs.shift());}const mi=q.findIndex(x=>x.reg==='minato');if(S.night===1&&mi>0)q.unshift(q.splice(mi,1)[0]);S.queue=q;S.idx=0;S.results=[];saveSV();showCustomer();}
 const FACEW={'仕事帰りの女性':'f1','大学生':'m1','通勤中の会社員':'m2','配達員':'m1','高校の先生':'m2','出張帰りの男性':'m2','ひとり客':'f1','終電を逃した青年':'m1','文庫本を持つ女性':'f1','自転車乗り':'m1','着物の女性':'f2','近所のおじさん':'m2','家族連れの父親':'m2','詩を書く人':'f2'};
 const faceUrl=(o,e)=>`art/faces/${o.face||o.reg||FACEW[o.who]||'m2'}_${e}.webp`,FTEX={};
 function setFace(o){const u=faceUrl(o,1);$('ava').style.backgroundImage=`url(${u})`;silT=1;
@@ -1077,10 +1077,10 @@ function startRecall(){moodStop(1.2);recall=1;gaze=true;$('hud').classList.add('
  const chk=()=>{if(done)return;if(re.every(L=>L.rev>.98)&&performance.now()-t0>2600)setTimeout(fin,500);else if(performance.now()-t0>9000)fin();else setTimeout(chk,150);};setTimeout(chk,1500);}
 function doServe(){const o=S.queue[S.idx],m={sky:sel.sky===o.sky,season:sel.season===o.season,land:sel.land===o.land},n=m.sky+m.season+m.land;
  const img=snap(),key=`${sel.sky}-${sel.season}-${sel.land}`,name=cname(sel.sky,sel.season,sel.land,sel.fin),isNew=!BOOK[key];
- if(isNew){BOOK[key]={img,name};saveBook();}[sel.sky,sel.season,sel.land].forEach(k=>{if(!S.known.includes(k))S.known.push(k);});saveSV();let story='';if(o.reg&&n===3){S.eps[o.reg]++;const r=REGS.find(x=>x.id===o.reg);if(S.eps[o.reg]>=r.eps.length){if(!S.unlocked.includes(r.reward))S.unlocked.push(r.reward);const f=FIN.find(x=>x.k===r.reward);story=`${r.who}の物語を見届けました。<br>新しいお酒「${f.n}」が棚に並びます`;}else story=`${r.who}の話が、次の夜に続きます`;saveSV();}else if(o.reg)story='★3つで、話の続きが聞けます';S.results.push({img,n,name,isNew});sClink();
+ if(isNew){BOOK[key]={img,name};saveBook();}[sel.sky,sel.season,sel.land].forEach(k=>{if(!S.known.includes(k))S.known.push(k);});saveSV();let story='';if(o.reg&&n===3){S.eps[o.reg]++;const r=REGS.find(x=>x.id===o.reg);if(S.eps[o.reg]>=r.eps.length){if(!S.unlocked.includes(r.reward))S.unlocked.push(r.reward);const f=FIN.find(x=>x.k===r.reward);story=`${r.who}の物語を見届けました。<br>新しいお酒「${f.n}」が棚に並びます`;}else story=`${r.who}の話が、次の夜に続きます`;saveSV();}else if(o.reg)story='★3つで、話の続きが聞けます';S.results.push({img,n,name,isNew});resSave();sClink();
  const fresh=!!(o.scenes&&n===3&&!ARCHIVE_MODE&&albumAdd(o.key));if(n===3&&!ARCHIVE_MODE)progSet(S.idx+1>=S.queue.length?0:S.idx+1);
  $('resultCard').innerHTML=`<div class="rhead"><img class="thumb" src="${img}" alt=""><img class="face" src="${faceUrl(o,n===3?0:n===2?1:2)}" alt="${esc(o.who)}"></div><h2>${esc(name)}</h2><div class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p class="mcount">${o.shelf?'読み':o.scenes?'胸の内':'記憶'}と ${n}/3 一致</p>${o.scenes&&n===3&&o.gift?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>${fresh?'<span class="new">アルバムに残りました</span>':''}`:''}${story?`<p class="story">${story}</p>`:''}${o.scenes&&n===3?'':`<p class="reply">「${esc(reply(o,m))}」</p>`}${readsHTML(o,m)}${isNew&&ARCHIVE_MODE?'<span class="new">図鑑に新しく載りました</span>':''}<div class="talk" id="talk"></div><div class="cardacts">${o.talk?'<button class="btn" id="talkBtn">少し話す</button>':''}${o.scenes&&n<3?'<button class="btn" id="retryBtn">もう一度つくる</button>':''}<button class="btn pri" id="nextBtn">${S.idx<S.queue.length-1?'次のお客さん':'今夜を締めくくる'}</button></div>`;
- (o.scenes&&n===3?showMemory:showReaction)(o,n,img,reply(o,m),()=>{$('result').hidden=false;});$('nextBtn').onclick=next;if($('retryBtn'))$('retryBtn').onclick=()=>{if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.results.pop();setTimeout(showCustomer,800);};if($('talkBtn'))$('talkBtn').onclick=()=>{$('talkBtn').remove();playTalk(o.talk,o.who);};}
+ (o.scenes&&n===3?showMemory:showReaction)(o,n,img,reply(o,m),()=>{$('result').hidden=false;});$('nextBtn').onclick=next;if($('retryBtn'))$('retryBtn').onclick=()=>{if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.results.pop();resSave();setTimeout(showCustomer,800);};if($('talkBtn'))$('talkBtn').onclick=()=>{$('talkBtn').remove();playTalk(o.talk,o.who);};}
 /* 記憶がよみがえる：一枚の絵をゆっくり動かしながら、お客さんが思い出し、自分で気づいていく */
 function sfxPlay(k){const a=ac();if(!a||muted||!SFX[k])return;SFX[k](a,sfxBus(a,.9*(SFXG[k]||2)),a.currentTime+.05,MIDF(72));}
 function hush(){if(!BGM||!AC)return;const g=BGM.out.gain,t=AC.currentTime,v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(v*.12,t+.5);g.linearRampToValueAtTime(v,t+3.2);}
@@ -1124,7 +1124,11 @@ function openAlbum(){const n=MAIN_STORIES.filter(o=>ALBUM.includes(o.key)).lengt
 /* 続きから：4人を順に回るとき、次に来るお客さんの番号をこのブラウザに残す（アルバムから会い直す時や ?only の時は残さない） */
 const PKEY='kioku-bar-progress-v1';
 const progGet=()=>{if(ARCHIVE_MODE)return 0;try{const v=JSON.parse(localStorage.getItem(PKEY)||'0')|0;return v>0&&v<MAIN_STORIES.length?v:0;}catch(e){return 0;}};
-const progSet=v=>{if(ARCHIVE_MODE||!S.full)return;try{if(v>0&&v<MAIN_STORIES.length)localStorage.setItem(PKEY,JSON.stringify(v));else localStorage.removeItem(PKEY);}catch(e){}};
+const progSet=v=>{if(ARCHIVE_MODE||!S.full)return;try{if(v>0&&v<MAIN_STORIES.length)localStorage.setItem(PKEY,JSON.stringify(v));else{localStorage.removeItem(PKEY);localStorage.removeItem(RKEY);}}catch(e){}};
+/* 続きから遊んだときも、今夜の締めくくりに前の一杯まで並ぶよう、結果をこのブラウザに残す */
+const RKEY='kioku-bar-night-results-v1';
+const resSave=()=>{if(ARCHIVE_MODE||!S.full)return;try{localStorage.setItem(RKEY,JSON.stringify(S.results));}catch(e){}};
+const resLoad=()=>{try{const v=JSON.parse(localStorage.getItem(RKEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}};
 /* 思い出した人には、アルバムからもう一度会える（初回は決まった順。まだ会っていない人は選べない） */
 function replayCustomer(key){if(MW||ARCHIVE_MODE||!ALBUM.includes(key))return;const base=MAIN_STORIES.find(o=>o.key===key);if(!base)return;
  closeModal('book');if(dictOpen)showDict(dictOpen);stopTheme();silT=0;clearGlass();S.active=false;$('result').hidden=true;
