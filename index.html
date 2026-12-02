@@ -176,11 +176,6 @@ html:not([data-version="archive"]) #artBtn{display:none}
 .ry{font-size:12px;color:var(--mute);margin-top:2px!important}
 .new{display:inline-block;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:20px;padding:2px 10px}
 .cardacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.linkbtn{background:none;border:0;color:var(--mute);font:500 13px/1.4 "Zen Kaku Gothic New",sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer;pointer-events:auto}
-#xfer input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;-webkit-user-select:text;user-select:text;text-transform:uppercase}
-#xfer h3{margin:16px 0 4px;font:700 15px/1.4 "Zen Kaku Gothic New",sans-serif}
-#xfer .sm{font-size:13px;color:var(--mute);margin:4px 0 8px}
-#xfer .msg{min-height:1.4em;font-size:13px;color:var(--accent);margin:8px 0 0}
 .mwimg{display:block;width:min(100%,300px);margin:8px auto 0;border-radius:12px;border:1px solid var(--line)}
 .ava.mwava{background:radial-gradient(circle at 50% 40%,#9fe8b8,#2a6b4e 70%)}
 #rows.mw .chips{grid-auto-columns:calc((100% - 12px)/3.15);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -268,21 +263,8 @@ html:not([data-version="archive"]) #artBtn{display:none}
     <p class="note archive-version">お客さんの話から<b>あの日の気持ち</b>を読み取って、一杯を作ってください。<b>ベース</b>はその時の気持ちの色、<b>香り</b>は胸の内の動き、<b>飾り</b>はどんな一日だったか。材料を一滴落とすたびに、グラスの中に景色がにじみ出ます。記憶どおりの一杯を出せると、常連さんの話が次の夜に続きます。グラスはドラッグで少し傾けられます。</p>
     <div class="cardacts"><button class="btn" id="mawaiBtn" hidden>賄いをつくる</button><button class="btn" id="freshBtn" hidden>最初から</button><button class="btn pri" id="openBtn" disabled>準備中…</button></div>
     <a class="version-link archive-version" href="./index.html">現行版へ戻る</a>
-    <p class="main-version" style="margin:6px 0 0"><button class="linkbtn" id="xferBtn">別の端末で続ける（引き継ぎ）</button></p>
   </div>
 </div>
-<div class="modal" id="xfer" hidden><div class="card">
-  <h2>引き継ぎ</h2>
-  <h3>この端末の記録</h3>
-  <p class="sm">別の端末で「コードを入れる」に貼ると、続きから遊べます。</p>
-  <input id="xferOut" readonly aria-label="引き継ぎコード">
-  <div class="cardacts" style="margin-top:8px"><button class="btn" id="xferCopy">コードをコピー</button></div>
-  <h3>別の端末の記録を入れる</h3>
-  <input id="xferIn" placeholder="KB1-0-0000" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="引き継ぎコードを入力">
-  <div class="cardacts" style="margin-top:8px"><button class="btn pri" id="xferGo">コードを入れる</button></div>
-  <p class="msg" id="xferMsg"></p>
-  <div class="cardacts"><button class="btn" id="xferClose">閉じる</button></div>
-</div></div>
 <div id="rot" role="alert"><div class="rotbox"><div class="rotph" aria-hidden="true"></div><p>スマホを縦にして、遊んでください</p></div></div>
 <div id="mem" aria-live="polite"><div class="mimg"><img alt=""><div class="mglow"></div></div><div class="mbox"><div class="mfaces"><img class="mf a" alt=""><img class="mf b" alt=""></div><div class="mtxt"><p class="mwho"></p><p class="mline"></p></div></div><p class="mhint">タップで続ける</p></div>
 <div id="react" aria-live="polite"><div class="rbg"></div><div class="rbox"><div class="rfaces"><img class="rf a" alt=""><img class="rf b" alt=""></div><p class="rwho"></p><p class="rline"></p><p class="rhint">タップで続ける</p></div></div>
@@ -1191,16 +1173,6 @@ $('mawaiBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{})
 $('openBtn').onclick=()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}ac();$('intro').hidden=true;startNight(progGet());for(const tm in ARTSET){const A=ARTSET[tm];for(const f of['01_sky.webp',A.road]){const im=new Image();im.src='art/'+A.dir+f;}}};
 $('openBtn').disabled=false;$('openBtn').textContent=S.night>1?`${S.night}夜目を開店する`:'開店する';
 {const pg=progGet();if(pg&&!QS.get('only')){$('openBtn').textContent=`続きから（${pg+1}人目）`;$('freshBtn').hidden=false;}}
-/* 引き継ぎコード：KB1-<次に会う人の番号>-<アルバムの記憶を4人分 1/0> */
-const xferMake=()=>`KB1-${progGet()}-${MAIN_STORIES.map(o=>ALBUM.includes(o.key)?1:0).join('')}`;
-const xferOpen=()=>{$('xferOut').value=xferMake();$('xferIn').value='';$('xferMsg').textContent='';$('xfer').hidden=false;};
-$('xferBtn').onclick=xferOpen;$('xferClose').onclick=()=>{$('xfer').hidden=true;};
-$('xferCopy').onclick=async()=>{const t=$('xferOut').value;try{await navigator.clipboard.writeText(t);$('xferMsg').textContent='コピーしました。';}catch(e){$('xferOut').select();$('xferOut').setSelectionRange(0,99);$('xferMsg').textContent='コードを長押しして、コピーしてください。';}};
-$('xferGo').onclick=()=>{const v=$('xferIn').value.trim().toUpperCase().replace(/[−ー‐–—]/g,'-'),n=MAIN_STORIES.length,m=v.match(/^KB1-(\d)-([01]+)$/);
- if(!m||m[2].length!==n||+m[1]>=n){$('xferMsg').textContent='コードが読み取れませんでした。もう一度確かめてください。';return;}
- MAIN_STORIES.forEach((o,i)=>{if(m[2][i]==='1'&&!ALBUM.includes(o.key))ALBUM.push(o.key);});
- try{localStorage.setItem('kioku-bar-album-v1',JSON.stringify(ALBUM));const pg=allCleared()?0:Math.max(progGet(),+m[1]);if(pg>0)localStorage.setItem(PKEY,JSON.stringify(pg));else{localStorage.removeItem(PKEY);localStorage.removeItem(RKEY);}}catch(e){$('xferMsg').textContent='この端末には記録を保存できませんでした。';return;}
- $('xferMsg').textContent='引き継ぎました。読み込み直します。';setTimeout(()=>location.reload(),700);};
 $('freshBtn').onclick=()=>{try{localStorage.removeItem(PKEY);}catch(e){}$('freshBtn').hidden=true;$('openBtn').textContent='開店する';$('openBtn').click();};
 if(!ARCHIVE_MODE)$('tip').textContent='段の名前の「?」で、言葉の説明が出ます。外れても作り直せます。';
 
