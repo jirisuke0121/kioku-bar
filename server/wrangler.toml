@@ -1,0 +1,12 @@
+name = "kioku-bar-save"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 記録を残せるページ（カンマ区切り）
+ALLOWED_ORIGINS = "https://jirisuke0121.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kioku-bar-save"
+database_id = "00000000-0000-0000-0000-000000000000"  # 公開手順の d1 create で表示される ID に書き換える
