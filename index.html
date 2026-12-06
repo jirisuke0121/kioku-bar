@@ -177,7 +177,15 @@ html:not([data-version="archive"]) #artBtn{display:none}
 .new{display:inline-block;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:20px;padding:2px 10px}
 .cardacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .linkbtn{background:none;border:0;color:var(--mute);font:500 13px/1.4 "Zen Kaku Gothic New",sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer;pointer-events:auto}
+#cloud{z-index:6}
 #cloudCard{text-align:left}
+#cloudCard .stack{flex-direction:column;align-items:stretch}
+#cloudCard .lead2{font:700 15px/1.7 "Zen Kaku Gothic New",sans-serif;margin:10px 0 0;text-align:center}
+.memo{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.9;text-align:center}
+.memo small{color:var(--mute);margin-right:.6em}
+.memo b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.2em}
+.keep{margin:12px 0 0;font-size:13px;color:var(--mute);text-align:center}
+.keep .linkbtn{display:block;margin:0 auto}
 #cloudCard h2{text-align:center}
 #cloudCard label{display:block;margin:12px 0 0;font:700 14px/1.4 "Zen Kaku Gothic New",sans-serif}
 #cloudCard input{display:block;width:100%;height:46px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 17px/1 "Zen Kaku Gothic New",sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
@@ -1091,8 +1099,8 @@ function doServe(){const o=S.queue[S.idx],m={sky:sel.sky===o.sky,season:sel.seas
  const img=snap(),key=`${sel.sky}-${sel.season}-${sel.land}`,name=cname(sel.sky,sel.season,sel.land,sel.fin),isNew=!BOOK[key];
  if(isNew){BOOK[key]={img,name};saveBook();}[sel.sky,sel.season,sel.land].forEach(k=>{if(!S.known.includes(k))S.known.push(k);});saveSV();let story='';if(o.reg&&n===3){S.eps[o.reg]++;const r=REGS.find(x=>x.id===o.reg);if(S.eps[o.reg]>=r.eps.length){if(!S.unlocked.includes(r.reward))S.unlocked.push(r.reward);const f=FIN.find(x=>x.k===r.reward);story=`${r.who}の物語を見届けました。<br>新しいお酒「${f.n}」が棚に並びます`;}else story=`${r.who}の話が、次の夜に続きます`;saveSV();}else if(o.reg)story='★3つで、話の続きが聞けます';S.results.push({img,n,name,isNew});resSave();sClink();
  const fresh=!!(o.scenes&&n===3&&!ARCHIVE_MODE&&albumAdd(o.key));if(n===3&&!ARCHIVE_MODE)progSet(S.idx+1>=S.queue.length?0:S.idx+1);
- $('resultCard').innerHTML=`<div class="rhead"><img class="thumb" src="${img}" alt=""><img class="face" src="${faceUrl(o,n===3?0:n===2?1:2)}" alt="${esc(o.who)}"></div><h2>${esc(name)}</h2><div class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p class="mcount">${o.shelf?'読み':o.scenes?'胸の内':'記憶'}と ${n}/3 一致</p>${o.scenes&&n===3&&o.gift?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>${fresh?'<span class="new">アルバムに残りました</span>':''}`:''}${story?`<p class="story">${story}</p>`:''}${o.scenes&&n===3?'':`<p class="reply">「${esc(reply(o,m))}」</p>`}${readsHTML(o,m)}${isNew&&ARCHIVE_MODE?'<span class="new">図鑑に新しく載りました</span>':''}<div class="talk" id="talk"></div><div class="cardacts">${o.talk?'<button class="btn" id="talkBtn">少し話す</button>':''}${o.scenes&&n<3?'<button class="btn" id="retryBtn">もう一度つくる</button>':''}<button class="btn pri" id="nextBtn">${S.idx<S.queue.length-1?'次のお客さん':'今夜を締めくくる'}</button></div>`;
- (o.scenes&&n===3?showMemory:showReaction)(o,n,img,reply(o,m),()=>{$('result').hidden=false;});$('nextBtn').onclick=next;if($('retryBtn'))$('retryBtn').onclick=()=>{if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.results.pop();resSave();setTimeout(showCustomer,800);};if($('talkBtn'))$('talkBtn').onclick=()=>{$('talkBtn').remove();playTalk(o.talk,o.who);};}
+ $('resultCard').innerHTML=`<div class="rhead"><img class="thumb" src="${img}" alt=""><img class="face" src="${faceUrl(o,n===3?0:n===2?1:2)}" alt="${esc(o.who)}"></div><h2>${esc(name)}</h2><div class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p class="mcount">${o.shelf?'読み':o.scenes?'胸の内':'記憶'}と ${n}/3 一致</p>${o.scenes&&n===3&&o.gift?`<p class="giftl"><small>この夜の気づき</small>「${esc(o.gift)}」</p>${fresh?'<span class="new">アルバムに残りました</span>':''}${fresh&&CLOUD_OK&&!ACC?'<p class="keep">ブラウザが記録を消しても、残しておけます。<button class="linkbtn" id="keepBtn">名前と合言葉で残す</button></p>':''}`:''}${story?`<p class="story">${story}</p>`:''}${o.scenes&&n===3?'':`<p class="reply">「${esc(reply(o,m))}」</p>`}${readsHTML(o,m)}${isNew&&ARCHIVE_MODE?'<span class="new">図鑑に新しく載りました</span>':''}<div class="talk" id="talk"></div><div class="cardacts">${o.talk?'<button class="btn" id="talkBtn">少し話す</button>':''}${o.scenes&&n<3?'<button class="btn" id="retryBtn">もう一度つくる</button>':''}<button class="btn pri" id="nextBtn">${S.idx<S.queue.length-1?'次のお客さん':'今夜を締めくくる'}</button></div>`;
+ (o.scenes&&n===3?showMemory:showReaction)(o,n,img,reply(o,m),()=>{$('result').hidden=false;});$('nextBtn').onclick=next;if($('keepBtn'))$('keepBtn').onclick=()=>cloudOpen('','save');if($('retryBtn'))$('retryBtn').onclick=()=>{if($('result').hidden)return;stopTheme();$('result').hidden=true;silT=0;clearGlass();S.results.pop();resSave();setTimeout(showCustomer,800);};if($('talkBtn'))$('talkBtn').onclick=()=>{$('talkBtn').remove();playTalk(o.talk,o.who);};}
 /* 記憶がよみがえる：一枚の絵をゆっくり動かしながら、お客さんが思い出し、自分で気づいていく */
 function sfxPlay(k){const a=ac();if(!a||muted||!SFX[k])return;SFX[k](a,sfxBus(a,.9*(SFXG[k]||2)),a.currentTime+.05,MIDF(72));}
 function hush(){if(!BGM||!AC)return;const g=BGM.out.gain,t=AC.currentTime,v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(v*.12,t+.5);g.linearRampToValueAtTime(v,t+3.2);}
@@ -1204,7 +1212,7 @@ function cloudApply(st){let add=false;for(const k of cleanAlbum(st.album))if(!AL
  try{if(add)localStorage.setItem('kioku-bar-album-v1',JSON.stringify(ALBUM));
   if($('intro').hidden===false){const pg=cleanProg(st.prog);if(pg!==progGet()){if(pg)localStorage.setItem(PKEY,JSON.stringify(pg));else localStorage.removeItem(PKEY);localStorage.removeItem(RKEY);}}}catch(e){}
  if($('intro').hidden===false)introRefresh();else cloudRowSync();}
-const CLOUD_ERR={network:'つながりませんでした。通信できるところで、もう一度お試しください。',bad_login:'名前か合言葉が違います。',name_taken:'この名前は、もう使われています。別の名前にしてください。',locked:'何度か違ったので、しばらく受け付けられません。1時間ほどあけて、もう一度お試しください。',too_many:'今は新しく残せません。時間をあけて、もう一度お試しください。',bad_name:NAME_MESSAGE,bad_pin:PIN_MESSAGE};
+const CLOUD_ERR={network:'つながりませんでした。通信できるところで、もう一度お試しください。',bad_login:'名前か合言葉が違います。',name_taken:'この名前は、もう使われています。別の名前にするか、前に残したときの合言葉を入れてください。',locked:'何度か違ったので、しばらく受け付けられません。1時間ほどあけて、もう一度お試しください。',too_many:'今は新しく残せません。時間をあけて、もう一度お試しください。',bad_name:NAME_MESSAGE,bad_pin:PIN_MESSAGE};
 const cloudMsg=r=>CLOUD_ERR[r.error]||'うまくいきませんでした。時間をあけて、もう一度お試しください。';
 /* 自動で残す（続けて変わったときは、まとめて1回） */
 function cloudPush(){if(!ACC||ARCHIVE_MODE)return;ACC.dirty=true;accSave();clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSync('client'),400);}
@@ -1214,23 +1222,28 @@ async function cloudSync(prefer){if(!ACC)return;if(cloudBusy){cloudAgain=true;re
   else cloudErr=r.error==='bad_login'?'合言葉が合わなくなりました。「この端末では使わない」を押して、入れ直してください。':r.error==='network'?'':cloudMsg(r);
   if(!$('cloud').hidden)cloudOpen();}
  if(cloudAgain){cloudAgain=false;cloudSync('client');}}
-function cloudRowSync(){$('cloudRow').hidden=ARCHIVE_MODE||!(CLOUD_OK||ACC);$('cloudBtn').textContent=ACC?`記録を守っています（${ACC.name}）`:'記録を守る（名前と合言葉）';}
+function cloudRowSync(){$('cloudRow').hidden=ARCHIVE_MODE||!(CLOUD_OK||ACC);$('cloudBtn').textContent=ACC?`サーバーにも残しています（${ACC.name}）`:'記録が消えたとき・別の端末で遊ぶとき';}
 const cloudWhen=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
-function cloudOpen(msg){const c=$('cloudCard');
- if(ACC){c.innerHTML=`<h2>記録を守っています</h2><p class="who">${esc(ACC.name)} さん</p><p class="sm">思い出した人が増えるたびに、アルバムと続きの場所を自動でサーバーに残します。別のブラウザや端末では、開店画面の「記録を守る」から、同じ名前と合言葉で呼び戻せます。</p>${ACC.dirty?'<p class="sm">まだサーバーに残せていない記録があります。通信できるときに残します。</p>':ACC.at?`<p class="sm">最後に残した記録：${cloudWhen(ACC.at)}</p>`:''}<p class="msg" id="cloudMsg">${esc(msg||cloudErr)}</p><div class="cardacts"><button class="btn" id="cloudOff">この端末では使わない</button><button class="btn" id="cloudNow">今すぐ残す</button><button class="btn pri" id="cloudClose">閉じる</button></div>`;
+let cloudView='home';
+/* 記録の保管の画面：home（説明と2つの入口）／save（名前と合言葉で残す）／restore（前の記録を呼び戻す）。名前があるときは状態の画面 */
+function cloudOpen(msg,view){const c=$('cloudCard');if(view)cloudView=view;const m=`<p class="msg" id="cloudMsg">${esc(msg||cloudErr)}</p>`;
+ if(ACC){c.innerHTML=`<h2>サーバーにも残しています</h2><p class="sm" style="text-align:center">思い出した人が増えるたびに、自動で残します。別の端末や、ブラウザが記録を消したあとは、開店画面の「記録が消えたとき・別の端末で遊ぶとき」から、下の名前と合言葉で呼び戻せます。</p><div class="memo"><small>名前</small><b>${esc(ACC.name)}</b><br><small>合言葉</small><b>${esc(ACC.pin)}</b></div><p class="sm" style="text-align:center">合言葉を忘れると呼び戻せません。この画面を撮るなどして、控えておいてください。</p>${ACC.dirty?'<p class="sm" style="text-align:center">まだサーバーに残せていない記録があります。通信できるときに残します。</p>':ACC.at?`<p class="sm" style="text-align:center">最後に残した記録：${cloudWhen(ACC.at)}</p>`:''}${m}<div class="cardacts"><button class="btn" id="cloudOff">この端末では使わない</button><button class="btn" id="cloudNow">今すぐ残す</button></div><div class="cardacts" style="margin-top:6px"><button class="btn pri" id="cloudClose">閉じる</button></div>`;
   $('cloudNow').onclick=async()=>{$('cloudNow').disabled=true;$('cloudMsg').textContent='残しています…';ACC.dirty=true;accSave();await cloudSync('client');if(ACC&&!$('cloud').hidden)cloudOpen(ACC.dirty?(cloudErr||CLOUD_ERR.network):'残しました。');};
-  $('cloudOff').onclick=()=>{ACC=null;cloudErr='';accSave();cloudRowSync();cloudOpen('この端末では、サーバーに残すのをやめました。ここまでの記録は、この端末にもサーバーにも残っています。');};}
- else{c.innerHTML=`<h2>記録を守る</h2><p class="sm">名前と4桁の合言葉を決めると、アルバムと続きの場所がサーバーにも残ります。このブラウザの記録が消えても、別の端末でも、同じ名前と合言葉で呼び戻せます。</p><label>名前（2〜14文字）<input id="cName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>合言葉（数字4桁）<input id="cPin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label><p class="sm">合言葉を忘れると、呼び戻せません。控えておいてください。サーバーに残すのは、名前・合言葉（元に戻せない形にしたもの）・アルバム・続きの場所だけです。</p><p class="msg" id="cloudMsg">${esc(msg||'')}</p><div class="cardacts"><button class="btn" id="cloudLoad">前の記録を呼び戻す</button><button class="btn pri" id="cloudNew">この名前で残す</button></div><div class="cardacts" style="margin-top:6px"><button class="btn" id="cloudClose">閉じる</button></div>`;
-  $('cloudNew').onclick=()=>cloudLink('register');$('cloudLoad').onclick=()=>cloudLink('restore');}
- $('cloudClose').onclick=()=>closeModal('cloud');$('cloud').hidden=false;}
+  $('cloudOff').onclick=()=>{ACC=null;cloudErr='';accSave();cloudRowSync();cloudOpen('この端末では、サーバーに残すのをやめました。ここまでの記録は、この端末にもサーバーにも残っています。','home');};}
+ else if(cloudView==='save'||cloudView==='restore'){const save=cloudView==='save';
+  c.innerHTML=`<h2>${save?'名前と合言葉で残す':'前の記録を呼び戻す'}</h2><p class="sm" style="text-align:center">${save?'いまのアルバムと続きの場所を、サーバーにも残します。名前と合言葉は、自由に決めてください。':'前に残したときの名前と合言葉を入れてください。いま遊んでいる記録があれば、足し合わせます。'}</p><label>名前（2〜14文字）<input id="cName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>合言葉（数字4桁）<input id="cPin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label>${save?'<p class="sm">合言葉は、忘れると呼び戻せません。決めたら控えておいてください。</p>':''}${m}<div class="cardacts stack"><button class="btn pri" id="cloudGo">${save?'残す':'呼び戻す'}</button><button class="btn" id="cloudBack">戻る</button></div>`;
+  $('cloudGo').onclick=()=>cloudLink(save?'register':'restore');$('cloudBack').onclick=()=>cloudOpen('','home');}
+ else{c.innerHTML=`<h2>記録の保管</h2><p class="lead2">このブラウザで遊ぶだけなら、<br>何もしなくても記録は残ります。</p><p class="sm" style="text-align:center">ブラウザが記録を消したときや、別の端末で遊ぶときのために、名前と合言葉でサーバーにも残せます。</p>${m}<div class="cardacts stack"><button class="btn pri" id="cloudSave">名前と合言葉で残す</button><button class="btn" id="cloudRestore">前の記録を呼び戻す</button><button class="btn" id="cloudClose">閉じる</button></div>`;
+  $('cloudSave').onclick=()=>cloudOpen('','save');$('cloudRestore').onclick=()=>cloudOpen('','restore');}
+ if($('cloudClose'))$('cloudClose').onclick=()=>closeModal('cloud');$('cloud').hidden=false;}
 async function cloudLink(mode){const name=normalizeName($('cName').value),pin=normalizePin($('cPin').value),m=$('cloudMsg');
  if(!name){m.textContent=NAME_MESSAGE;return;}if(!pin){m.textContent=PIN_MESSAGE;return;}
- $('cloudNew').disabled=$('cloudLoad').disabled=true;m.textContent=mode==='register'?'残しています…':'呼び戻しています…';
+ $('cloudGo').disabled=true;m.textContent=mode==='register'?'残しています…':'呼び戻しています…';
  const st=cloudLocal(),r=await cloudApi(mode==='register'?'/register':'/sync',{name,pin,album:st.album,prog:st.prog,prefer:mode==='register'?'client':'server'});
- if(!r.ok){if($('cloudNew')){$('cloudNew').disabled=$('cloudLoad').disabled=false;m.textContent=cloudMsg(r);}return;}
+ if(!r.ok){if($('cloudGo')){$('cloudGo').disabled=false;m.textContent=cloudMsg(r);}return;}
  CLOUD_OK=true;ACC={name:r.name,pin,at:r.updatedAt||Date.now(),dirty:false};cloudErr='';accSave();cloudApply(r);
- const n=cleanAlbum(r.album).length;cloudOpen(mode==='register'?(r.created?'記録を残しました。':'前に残した記録と、このブラウザの記録を合わせて残しました。'):`記録を呼び戻しました（よみがえった記憶 ${n} / ${MAIN_STORIES.length}）。`);}
-$('cloudBtn').onclick=()=>cloudOpen();$('cloud').addEventListener('click',e=>{if(e.target.id==='cloud')closeModal('cloud');});
+ const n=cleanAlbum(r.album).length;cloudOpen(mode==='register'?(r.created?'残しました。':'前に残した記録と、このブラウザの記録を合わせて残しました。'):`呼び戻しました（よみがえった記憶 ${n} / ${MAIN_STORIES.length}）。`);}
+$('cloudBtn').onclick=()=>cloudOpen('','home');$('cloud').addEventListener('click',e=>{if(e.target.id==='cloud')closeModal('cloud');});
 introRefresh();
 /* 開いたとき：サーバーに届くか確かめ、名前があれば記録を合わせる（残せていない記録があれば、先にこちらを残す） */
 if(!ARCHIVE_MODE&&SAVE_URL){if(ACC)cloudSync(ACC.dirty?'client':'server');
